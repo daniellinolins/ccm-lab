@@ -1,3 +1,20 @@
+x-runtime: &runtime
+  DB_HOST: db
+  DB_NAME: ccm_lab
+  DB_USER: ccm_lab
+  DB_PASSWORD: ${DB_PASSWORD:?Copie .env.example para .env}
+  PYTHONUNBUFFERED: "1"
+  HF_HOME: /model-cache
+  HF_HUB_DISABLE_TELEMETRY: "1"
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+  EMBEDDING_THREADS: "2"
+  OLLAMA_URL: http://llm:11434
+  LLM_MODEL: qwen3:4b-instruct
+  LLM_TIMEOUT: "600"
+  LLM_NUM_PREDICT: "512"
+  LLM_NUM_CTX: "6144"
+  LLM_KEEP_ALIVE: "5m"
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -26,24 +43,11 @@ services:
   api:
     build: ./api
     environment:
-      DB_HOST: db
-      DB_NAME: ccm_lab
-      DB_USER: ccm_lab
-      DB_PASSWORD: ${DB_PASSWORD:?Copie .env.example para .env}
+      <<: *runtime
+      LAB_MODE: local
       LAB_API_TOKEN: ${LAB_API_TOKEN:?Copie .env.example para .env}
       LAB_OPERATOR_TOKEN: ${LAB_OPERATOR_TOKEN:-ccm-lab-operator-demo}
       LAB_APPROVER_TOKEN: ${LAB_APPROVER_TOKEN:-ccm-lab-approver-demo}
-      PYTHONUNBUFFERED: "1"
-      HF_HOME: /model-cache
-      HF_HUB_DISABLE_TELEMETRY: "1"
-      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
-      EMBEDDING_THREADS: "2"
-      OLLAMA_URL: http://llm:11434
-      LLM_MODEL: qwen3:4b-instruct
-      LLM_TIMEOUT: "600"
-      LLM_NUM_PREDICT: "512"
-      LLM_NUM_CTX: "6144"
-      LLM_KEEP_ALIVE: "5m"
     depends_on:
       db:
         condition: service_healthy
@@ -53,6 +57,42 @@ services:
       - ./tests:/app/tests:ro
       - ./docs:/app/docs:ro
       - model_cache:/model-cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  worker:
+    build: ./api
+    command: ["python", "worker.py"]
+    environment: *runtime
+    depends_on:
+      db:
+        condition: service_healthy
+      llm:
+        condition: service_started
+    volumes:
+      - model_cache:/model-cache
+    restart: on-failure
+  remote:
+    profiles: ["remote"]
+    build: ./api
+    environment:
+      <<: *runtime
+      LAB_MODE: remote
+      DB_USER: ccm_remote
+      DB_PASSWORD: ${LAB_REMOTE_DB_PASSWORD:-}
+      LAB_REMOTE_TOKEN: ${LAB_REMOTE_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${LAB_REMOTE_PORT:-8099}:8000"
+    volumes:
+      - ./docs/project:/app/docs/project:ro
+      - ./tests:/app/tests:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 10s

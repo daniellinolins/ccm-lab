@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCM Lab — Conferência e IA</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body id="remoteMode" class="remote-mode">
+  <header class="topbar">
+    <div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Conferência e conhecimento</small></div></div>
+    <div class="top-status"><span class="simulation">Consulta remota · Dados fictícios</span><span id="health" class="pill neutral">A verificar API…</span></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="Secções">
+        <button class="nav active" data-tab="conference" aria-current="page"><span class="navglyph">▤</span> Conferência</button>
+        <button class="nav" data-tab="knowledge"><span class="navglyph">⌕</span> Conhecimento RAG</button>
+        <button class="nav" data-tab="agent"><span class="navglyph">◇</span> Agente financeiro</button>
+        <button class="nav" data-tab="workflow"><span class="navglyph">✓</span> Revisão e guias</button>
+      <a class="doc-nav" href="/docs" target="_blank" rel="noopener"><span class="navglyph">▧</span> Documentação</a>
+      </nav>
+      <details class="tokens" open>
+        <summary>Acesso do avaliador</summary>
+        <label for="publicToken">Token de consulta</label><input id="publicToken" type="password" autocomplete="off" placeholder="Token de consulta">
+        <div class="local-only"><label for="operatorToken">Operador</label><input id="operatorToken" type="password" autocomplete="off" placeholder="Token de operador">
+        <label for="approverToken">Aprovador</label><input id="approverToken" type="password" autocomplete="off" placeholder="Token de aprovador">
+        <button id="demoTokens" class="secondary wide">Usar tokens de demo</button>
+        </div><button id="clearTokens" class="link wide">Limpar tokens</button>
+        <p>Introduza o token fornecido pelo responsável. Apenas consulta; utilize exclusivamente dados fictícios.</p>
+      </details>
+      <div class="sidebar-bottom">PostgreSQL · pgvector<br>Flask · Ollama · Python</div>
+    </aside>
+    <main>
+      <section id="invoiceToolbar" class="toolbar" aria-label="Fatura selecionada">
+        <div class="toolbar-field"><label for="invoiceList">Faturas existentes</label><select id="invoiceList"><option value="">Carregar lista</option></select></div>
+        <button id="reloadList" class="secondary">Atualizar lista</button>
+        <div class="toolbar-field long"><label for="invoiceId">ID da fatura</label><input id="invoiceId" value="INV-DEMO-TEST-FAR27" maxlength="80"></div>
+        <button id="loadInvoice">Consultar</button>
+      </section>
+      <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
+
+      <section id="conference" class="view">
+        <div class="pagehead"><div><h1>Conferência de faturas</h1><p>Consulte resultados de conferência previamente preparados.</p></div><span class="pill neutral" id="invoiceState">Sem consulta</span></div>
+        <div id="invoiceSummary" class="empty">Selecione uma fatura existente de demonstração.</div>
+        <div id="invoiceLines"></div>
+        <div class="two local-only">
+          <section class="panel"><h2>Receber fatura</h2><p>Edite o JSON fictício para criar um novo cenário. Utilize um ID único.</p>
+            <label for="invoicePayload">Payload JSON</label><textarea id="invoicePayload" rows="12" spellcheck="false"></textarea>
+            <div class="actions"><button id="receiveInvoice">Receber fatura</button><button id="resetPayload" class="secondary">Repor exemplo</button></div>
+          </section>
+          <section class="panel"><h2>Conferir ciclo</h2><p>Processa todas as linhas pendentes do mês, sem recalcular resultados existentes.</p>
+            <label for="cycleId">Competência</label><input id="cycleId" value="2027-01" type="month">
+            <button id="conferCycle">Executar conferência</button>
+            <div id="cycleResult" class="empty compact">Ainda não foi executada uma conferência nesta página.</div>
+          </section>
+        </div>
+        <details class="raw"><summary>Resposta JSON da fatura</summary><pre id="invoiceRaw">—</pre></details>
+      </section>
+
+      <section id="knowledge" class="view" hidden>
+        <div class="pagehead"><div><h1>Conhecimento RAG</h1><p>Pesquisa semântica com fonte, área e vigência documental.</p></div><span class="pill neutral">Perfil público</span></div>
+        <section class="panel input-panel">
+          <div class="two"><div><label for="scope">Área</label><select id="scope"><option value="FAR">FAR — Farmácias</option><option value="MCDT">MCDT</option><option value="CRD">CRD</option><option value="TER">Termas</option><option value="DIA">Diálise</option><option value="CCI">Cuidados continuados</option><option value="ALL">Procedimentos comuns</option></select></div><div><label for="asOf">Data de vigência</label><input id="asOf" type="date" value="2027-01-12"></div></div>
+          <label for="ragQuestion">Pergunta</label><textarea id="ragQuestion" rows="3" maxlength="500">Qual o teto fictício do medicamento?</textarea>
+          <div class="actions"><button id="askRag">Consultar documentação</button><button id="rag2026" class="secondary">Versão 2026</button><button id="rag2027" class="secondary">Versão 2027</button></div>
+        </section>
+        <div id="ragOutput" class="empty">A resposta incluirá o estado, as citações verificadas e o modelo utilizado.</div>
+      </section>
+
+      <section id="agent" class="view" hidden>
+        <div class="pagehead"><div><h1>Agente financeiro</h1><p>Tool Calling nativo: dados de negócio e evidência documental.</p></div><span class="pill neutral">Somente leitura</span></div>
+        <section class="panel input-panel"><label for="agentQuestion">Pergunta sobre a fatura selecionada</label><textarea id="agentQuestion" rows="3" maxlength="500">Explique a diferença entre o valor reclamado e o apurado, indicando a regra aplicada.</textarea><button id="askAgent">Consultar agente</button><p class="hint">A tarefa é processada em segundo plano; pode demorar vários minutos. Não é efetuado qualquer pagamento.</p></section>
+        <div id="agentOutput" class="empty">Consulte o agente para observar as ferramentas executadas e a resposta fundamentada.</div>
+      </section>
+
+      <section id="workflow" class="view" hidden>
+        <div class="pagehead"><div><h1>Revisão e guias</h1><p>Consulte decisões humanas, guias simuladas e auditoria.</p></div><span class="pill neutral">Sem pagamentos reais</span></div>
+        <div class="two workflow-grid">
+          <section class="panel"><h2>Contestação</h2>
+            <label for="disputeList">Contestações existentes</label><select id="disputeList"><option value="">—</option></select><button id="loadDispute" class="secondary">Consultar contestação</button>
+            <div id="disputeResult" class="empty compact">Nenhuma contestação consultada.</div>
+            <div class="local-only"><button id="reviewDispute" disabled>Iniciar revisão</button>
+            <details><summary>Registar nova contestação</summary>
+              <label for="disputeId">ID fictício</label><input id="disputeId" placeholder="DSP-DEMO-..." maxlength="80">
+              <label for="disputeLine">Linha</label><select id="disputeLine"><option value="">—</option></select>
+              <label for="disputeReason">Motivo</label><textarea id="disputeReason" rows="2" maxlength="500">Revisão do teto fictício</textarea>
+              <button id="openDispute">Registar contestação</button>
+            </details>
+            <hr>
+            <h3>Decisão humana <span class="tag">Aprovador</span></h3>
+            <label for="decision">Decisão</label><select id="decision"><option value="maintain_result">Manter resultado</option><option value="review_required">Revisão necessária</option></select>
+            <label for="decisionNote">Nota da decisão</label><textarea id="decisionNote" rows="2" maxlength="500"></textarea>
+            <label class="check"><input id="decisionConfirm" type="checkbox"> Confirmo a revisão humana.</label><button id="decideDispute" disabled>Registar decisão</button></div>
+          </section>
+          <section class="panel"><h2>Guia simulada</h2><div id="guideResult" class="empty compact">Consulte a fatura para verificar a elegibilidade.</div>
+            <button id="refreshWorkflow" class="secondary">Atualizar situação</button>
+            <div class="local-only"><hr>
+            <h3>Emitir guia <span class="tag">Aprovador</span></h3>
+            <label for="guideTotal">Total a confirmar (cêntimos)</label><input id="guideTotal" readonly>
+            <label for="guideNote">Nota de aprovação</label><textarea id="guideNote" rows="2" maxlength="500"></textarea>
+            <label class="check"><input id="guideConfirm" type="checkbox"> Confirmo o valor e a emissão fictícia.</label>
+            <button id="approveGuide" disabled>Autorizar guia simulada</button>
+            <p class="hint">A API valida novamente o total, as linhas e as contestações antes de emitir a guia.</p></div>
+          </section>
+        </div>
+        <section class="panel"><h2>Registo de auditoria</h2><div id="auditResult" class="empty compact">Selecione uma fatura.</div></section>
+        <details class="raw"><summary>Resposta JSON do workflow</summary><pre id="workflowRaw">—</pre></details>
+      </section>
+      <footer>Laboratório independente · Dados e regras sintéticas · Não representa um sistema operacional do SNS.</footer>
+    </main>
+  </div>
+</body>
+</html>

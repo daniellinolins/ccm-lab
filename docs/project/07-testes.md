@@ -18,6 +18,10 @@ docker compose exec -T api python tests/acceptance_fase7.py
 
 A fase 7 utiliza fixtures de aceitação 5A e 6; execute-as antes. O mock DOM pode ser executado com Node instalado no host: node tests/test_ui_mock.js. Não substitui teste visual no navegador.
 
+## Fila de IA (7.2B)
+
+Executar test_jobs.py, acceptance_queue.py e acceptance_fase72b.py no container api. O teste acceptance_queue.py usa uma tabela temporária e não altera as tarefas reais. Executar acceptance_fase72b.py também no container remote quando estiver ativo. Para inferência real, usar probe_async.py --kind knowledge ou --kind agent.
+
 ## Testes com LLM ou corpus histórico
 
 ```powershell
@@ -44,4 +48,4 @@ Os testes de aceitação originais das fases 2 e 3 assumem corpus completo de 17
 
 ## Estado e próximos passos
 
-Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A próxima etapa é proteção do acesso remoto (incluindo chamadas demoradas); a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.
+Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A fase 7.2B acrescenta a fila e o modo remoto; a fase 7.2C valida a publicação; a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.

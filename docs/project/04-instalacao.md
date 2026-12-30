@@ -24,14 +24,16 @@ O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de i
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-docker compose up -d --build --wait --wait-timeout 180
+docker compose up -d --build --wait --wait-timeout 180 db api llm
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/003_document_ingestion.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/004_embeddings.sql
 docker compose exec -T api python ingestion.py --ingest --profile synthetic
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/005_conference.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
 docker compose exec -T api python embeddings.py --index
 docker compose exec -T llm ollama pull qwen3:4b-instruct
+docker compose up -d --build worker
 docker compose exec -T api python tests/seed_demo.py
 docker compose exec -T api python tests/acceptance_fase7_1b.py
 ```
@@ -43,7 +45,9 @@ Abra http://localhost:8097 e http://localhost:8097/docs. A saúde da API testa a
 Extraia o pacote incremental na raiz ou faça git pull após o commit da versão. Preserve .env, docs/original e os volumes. Se o corpus, embeddings e migrações anteriores já estiverem preparados, não execute novamente o instalador de raiz.
 
 ```powershell
-docker compose up -d --build api
+docker compose up -d db llm
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
+docker compose up -d --build api worker
 docker compose exec -T api python tests/test_ingestion_profile.py
 docker compose exec -T api python tests/acceptance_fase7_1b.py
 ```

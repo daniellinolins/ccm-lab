@@ -1,6 +1,6 @@
 # Modelo entidade-relacionamento (MER)
 
-O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 006. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.
+O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 007. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.
 
 ## Domínio financeiro
 
@@ -45,4 +45,5 @@ Uma área pode ter muitos documentos. Um documento tem várias versões; cada ve
 - Datas e quantidades possuem checks; cêntimos inteiros evitam erros de arredondamento.
 - A chave única por linha evita duplicar resultados e a chave de faturação permite deteção de payload conflitante.
 - O armazenamento dos vetores no mesmo banco simplifica a consistência com os chunks.
-- Não existem tabelas de utilizadores, sessões, jobs assíncronos ou pagamentos reais nesta versão.
+- ai_job (migração 007) é uma entidade independente, sem FK de negócio: PK UUID, tipo, perfil, estado, payload JSONB temporário, resultado JSONB, código de erro e timestamps. A fila não altera decisões financeiras.
+- Não existem tabelas de utilizadores, sessões ou pagamentos reais nesta versão.

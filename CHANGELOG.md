@@ -1,6 +1,19 @@
 # Changelog
 
-## Fase 7.1B — entregue, validação Docker pendente
+## Fase 7.2B1 — correção de validação
+- Aceita a variante controlada "regra de cap de N cêntimos" na resposta se o teto literal estiver verificado na citação e na regra aplicada.
+- Regressão reproduz a resposta real do teste assíncrono; 36 testes do agente e 8 da fila passaram offline.
+- Inferência real pendente.
+
+## Fase 7.2B — entrega, validação integrada pendente
+- Fila PostgreSQL, worker único, polling, limites globais e recuperação sem retry automático.
+- API remota separada em loopback 8099, token dedicado e role SQL de privilégios mínimos.
+- Testes de fila, fronteiras de acesso e probes de inferência.
+
+## Fase 7.2A — túnel configurado pelo operador
+- Cloudflare Tunnel no subdomínio ccm-lab.vohuprojects.com.
+
+## Fase 7.1B — validada pelo operador
 - Documentação Markdown e página /docs integrada, diagramas SVG e manual.
 - Perfil de ingestão synthetic explícito; modo full permanece padrão.
 - Bootstrap ordenado, fatura de demonstração e testes sintéticos independentes.

@@ -12,6 +12,8 @@
 
 ## API REST
 
+A interface da fase 7.2B utiliza tarefas assíncronas. As chamadas síncronas abaixo destinam-se somente ao ambiente local e mantêm compatibilidade. Para publicação externa, consulte a secção Publicação remota e fila de IA.
+
 Todos os paths abaixo começam em /api/v1, exceto /health. O token Bearer é obrigatório nas rotas /api/v1. Público, operador e aprovador são tokens de demonstração distintos; não representam contas individuais.
 
 | Método e path | Token | Função |

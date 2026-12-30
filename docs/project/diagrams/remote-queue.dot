@@ -1,0 +1,22 @@
+digraph G {
+graph[rankdir=TB,bgcolor="transparent",pad=.2,nodesep=.4,ranksep=.5];
+node[shape=box,style="rounded,filled",fillcolor="#edf5f5",color="#447a83",fontname="Arial",fontsize=12,margin=".18,.11"];
+edge[color="#577482",fontname="Arial",fontsize=10];
+ext[label="Avaliador\nCloudflare Access / Tunnel",fillcolor="#fff4dd",color="#a97a27"];
+local[label="Operador local"];
+subgraph cluster_docker {
+label="Docker Compose — portas em loopback"; color="#a8bdc7";style=rounded;
+remote[label="API remota :8099\nToken de consulta · ccm_remote"];
+api[label="API local :8097\nOperador / aprovador"];
+db[shape=cylinder,label="PostgreSQL / pgvector\nDados fictícios + ai_job"];
+worker[label="Worker único\nClaim → inferência → validação"];
+ollama[label="Ollama / Qwen3",fillcolor="#fff4dd",color="#a97a27"];
+{rank=same;remote;api}
+remote -> db[label="SELECT / INSERT job"];
+api -> db[label="SQL / enqueue"];
+worker -> db[label="Claim + resultado",dir=both];
+worker -> ollama[label="Modelo local",dir=both];
+}
+ext -> remote[label="HTTPS / polling"];
+local -> api[label="HTTP local / polling"];
+}

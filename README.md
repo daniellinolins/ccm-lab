@@ -22,7 +22,7 @@ O script usa somente o corpus sintético, copia .env.example se necessário, apl
 - Documentação: http://localhost:8097/docs
 - Saúde da API: http://localhost:8097/health
 
-Na instalação **já preparada**, basta atualizar a API: `docker compose up -d --build api`. Preserve .env, volumes e PDFs locais autorizados. Perfil synthetic não remove documentos históricos.
+Na instalação **já preparada**, aplique a migração 007 e atualize api e worker conforme [Fase 7.2B](README_FASE7_2B.md). Preserve .env, volumes e PDFs locais autorizados. Perfil synthetic não remove documentos históricos.
 
 ## Documentação técnica e manual
 
@@ -34,6 +34,7 @@ Na instalação **já preparada**, basta atualizar a API: `docker compose up -d 
 | [Instalação](docs/project/04-instalacao.md) | Clone, dependências, configuração, bootstrap e diagnóstico |
 | [Manual](docs/project/05-manual.md) | UI, API REST e CLI |
 | [Base de dados](docs/project/06-base-dados.md) | psql e DBeaver opcional com utilizador leitor |
+| [Publicação remota e fila de IA](docs/project/08-publicacao.md) | Access, serviço de consulta, jobs e worker |
 | [Testes e entrevista](docs/project/07-testes.md) | Aceitação, regressões e conceitos fundamentais |
 
 A documentação Markdown é a fonte editável. A página web estática é gerada com `python scripts/build_docs.py` (Python 3 stdlib, apenas para manutenção da documentação; não necessário para executar a aplicação). Os diagramas SVG são gerados a partir dos DOT em docs/project/diagrams com Graphviz (opcional para manutenção).
@@ -42,8 +43,8 @@ Consulte também [histórico das fases](CHANGELOG.md) e [Git](README_GIT.md). O 
 
 ## Estado
 
-Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B fornece instalação sintética e documentação; os testes de execução Docker e clone limpo ainda precisam ser feitos. Publicação remota segura e avaliação quantitativa ficam para as fases seguintes.
+Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B entregue e testada pelo operador. Fase 7.2A: túnel configurado pelo operador. Fase 7.2B: fila assíncrona e API remota de consulta entregues, validação Docker e publicação pendentes. Avaliação quantitativa fica para a fase 8.
 
 ## Segurança
 
-Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório. Os valores padrão são exclusivos da demo local e não devem ser ativados em publicação remota. Não exponha a API, PostgreSQL ou Ollama diretamente na Internet. O túnel seguro será preparado separadamente, incluindo a questão do timeout das chamadas de IA.
+Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório. Os valores padrão são exclusivos da demo local e não devem ser ativados em publicação remota. Não exponha a API, PostgreSQL ou Ollama diretamente na Internet. O túnel deve apontar para 8099, nunca para 8097, e permanecer protegido por Cloudflare Access. A API remota aceita exclusivamente o token dedicado.

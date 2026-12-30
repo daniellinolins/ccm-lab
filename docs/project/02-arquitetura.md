@@ -1,6 +1,6 @@
 # Arquitetura e fluxos
 
-O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Não há necessidade de microserviços adicionais para este laboratório.
+O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Na fase 7.2B, acrescentámos um worker de fila e uma instância opcional da mesma API com modo remoto de consulta. Não há Redis nem broker adicional.
 
 ![Arquitetura lógica, rede Docker interna e fluxo documental](architecture.svg)
 
@@ -15,6 +15,7 @@ O projeto usa uma aplicação Flask modular (monólito modular) com interface HT
 | api/rag.py | Contexto filtrado, prompt, LLM e validação de evidências |
 | api/conference.py | Receção idempotente, validação e cálculo determinístico |
 | api/agent.py | Orquestração do Tool Calling, ferramentas permitidas e validação |
+| api/jobs.py e worker.py | Admissão, fila persistente, claim e processamento assíncrono |
 | api/workflow.py | Contestação, aprovação, guia e auditoria |
 | db/ | Esquema, seed, migrações e acesso de leitura opcional |
 | docs/ | Corpus fictício, manifest histórico e documentação técnica |
@@ -43,5 +44,5 @@ Exemplo FAR v2.0: quantidade 2, unitário reclamado 1600, teto 1400. Reclamado 3
 - O agente tem ferramentas de leitura e não tem funções de aprovação ou alteração.
 - A guia exige decisão humana explícita, total confirmado, ausência de bloqueios e validação novamente pelo servidor.
 - A API está ligada a 127.0.0.1:8097 por padrão. O banco e Ollama não publicam portas por padrão.
-- O ambiente atual não deve ser exposto por túnel sem a Fase 7.2. Tokens padrão estão no código da interface para demo local. Chamadas síncronas de LLM podem ultrapassar o timeout de um proxy remoto.
+- A API local 8097 nunca deve ser exposta pelo túnel. A fase 7.2B acrescenta a API remota 8099 com token dedicado e fila assíncrona; o Access deve permanecer ativo. As rotas síncronas locais podem ultrapassar o timeout de um proxy remoto.
 - O laboratório não envia documentos a serviços de LLM externos; o primeiro setup descarrega dependências e pesos de modelos.

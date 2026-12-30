@@ -24,10 +24,10 @@
       <details class="tokens" open>
         <summary>Acesso de demonstração</summary>
         <label for="publicToken">Público</label><input id="publicToken" type="password" autocomplete="off" placeholder="Token público">
-        <label for="operatorToken">Operador</label><input id="operatorToken" type="password" autocomplete="off" placeholder="Token de operador">
+        <div class="local-only"><label for="operatorToken">Operador</label><input id="operatorToken" type="password" autocomplete="off" placeholder="Token de operador">
         <label for="approverToken">Aprovador</label><input id="approverToken" type="password" autocomplete="off" placeholder="Token de aprovador">
         <button id="demoTokens" class="secondary wide">Usar tokens de demo</button>
-        <button id="clearTokens" class="link wide">Limpar tokens</button>
+        </div><button id="clearTokens" class="link wide">Limpar tokens</button>
         <p>Tokens em memória desta página. Não são guardados no navegador.</p>
       </details>
       <div class="sidebar-bottom">PostgreSQL · pgvector<br>Flask · Ollama · Python</div>
@@ -45,7 +45,7 @@
         <div class="pagehead"><div><h1>Conferência de faturas</h1><p>Receção, validação e apuramento determinístico.</p></div><span class="pill neutral" id="invoiceState">Sem consulta</span></div>
         <div id="invoiceSummary" class="empty">Selecione uma fatura existente ou crie uma fatura de demonstração.</div>
         <div id="invoiceLines"></div>
-        <div class="two">
+        <div class="two local-only">
           <section class="panel"><h2>Receber fatura</h2><p>Edite o JSON fictício para criar um novo cenário. Utilize um ID único.</p>
             <label for="invoicePayload">Payload JSON</label><textarea id="invoicePayload" rows="12" spellcheck="false"></textarea>
             <div class="actions"><button id="receiveInvoice">Receber fatura</button><button id="resetPayload" class="secondary">Repor exemplo</button></div>
@@ -71,7 +71,7 @@
 
       <section id="agent" class="view" hidden>
         <div class="pagehead"><div><h1>Agente financeiro</h1><p>Tool Calling nativo: dados de negócio e evidência documental.</p></div><span class="pill neutral">Somente leitura</span></div>
-        <section class="panel input-panel"><label for="agentQuestion">Pergunta sobre a fatura selecionada</label><textarea id="agentQuestion" rows="3" maxlength="500">Explique a diferença entre o valor reclamado e o apurado, indicando a regra aplicada.</textarea><button id="askAgent">Consultar agente</button><p class="hint">A inferência local em CPU pode demorar vários minutos. Não é efetuado qualquer pagamento.</p></section>
+        <section class="panel input-panel"><label for="agentQuestion">Pergunta sobre a fatura selecionada</label><textarea id="agentQuestion" rows="3" maxlength="500">Explique a diferença entre o valor reclamado e o apurado, indicando a regra aplicada.</textarea><button id="askAgent">Consultar agente</button><p class="hint">A tarefa é processada em segundo plano; pode demorar vários minutos. Não é efetuado qualquer pagamento.</p></section>
         <div id="agentOutput" class="empty">Consulte o agente para observar as ferramentas executadas e a resposta fundamentada.</div>
       </section>
 
@@ -81,7 +81,7 @@
           <section class="panel"><h2>Contestação</h2>
             <label for="disputeList">Contestações existentes</label><select id="disputeList"><option value="">—</option></select><button id="loadDispute" class="secondary">Consultar contestação</button>
             <div id="disputeResult" class="empty compact">Nenhuma contestação consultada.</div>
-            <button id="reviewDispute" disabled>Iniciar revisão</button>
+            <div class="local-only"><button id="reviewDispute" disabled>Iniciar revisão</button>
             <details><summary>Registar nova contestação</summary>
               <label for="disputeId">ID fictício</label><input id="disputeId" placeholder="DSP-DEMO-..." maxlength="80">
               <label for="disputeLine">Linha</label><select id="disputeLine"><option value="">—</option></select>
@@ -92,17 +92,17 @@
             <h3>Decisão humana <span class="tag">Aprovador</span></h3>
             <label for="decision">Decisão</label><select id="decision"><option value="maintain_result">Manter resultado</option><option value="review_required">Revisão necessária</option></select>
             <label for="decisionNote">Nota da decisão</label><textarea id="decisionNote" rows="2" maxlength="500"></textarea>
-            <label class="check"><input id="decisionConfirm" type="checkbox"> Confirmo a revisão humana.</label><button id="decideDispute" disabled>Registar decisão</button>
+            <label class="check"><input id="decisionConfirm" type="checkbox"> Confirmo a revisão humana.</label><button id="decideDispute" disabled>Registar decisão</button></div>
           </section>
           <section class="panel"><h2>Guia simulada</h2><div id="guideResult" class="empty compact">Consulte a fatura para verificar a elegibilidade.</div>
             <button id="refreshWorkflow" class="secondary">Atualizar situação</button>
-            <hr>
+            <div class="local-only"><hr>
             <h3>Emitir guia <span class="tag">Aprovador</span></h3>
             <label for="guideTotal">Total a confirmar (cêntimos)</label><input id="guideTotal" readonly>
             <label for="guideNote">Nota de aprovação</label><textarea id="guideNote" rows="2" maxlength="500"></textarea>
             <label class="check"><input id="guideConfirm" type="checkbox"> Confirmo o valor e a emissão fictícia.</label>
             <button id="approveGuide" disabled>Autorizar guia simulada</button>
-            <p class="hint">A API valida novamente o total, as linhas e as contestações antes de emitir a guia.</p>
+            <p class="hint">A API valida novamente o total, as linhas e as contestações antes de emitir a guia.</p></div>
           </section>
         </div>
         <section class="panel"><h2>Registo de auditoria</h2><div id="auditResult" class="empty compact">Selecione uma fatura.</div></section>

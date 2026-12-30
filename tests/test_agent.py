@@ -246,6 +246,58 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["facts"], snapshot)
         self.assertEqual(result["citations"][0]["quote"], row["content"])
 
+    def test_real_model_rule_de_cap_from_async_incident(self):
+        quote = ("Com autorização válida e documentação suficiente, o valor apurado de cada linha "
+                 "corresponde à quantidade multiplicada pelo menor valor entre o valor unitário "
+                 "reclamado e o teto fictício de 1400 cêntimos. A diferença é registada como DEMO-TETO. "
+                 "Não é uma tarifa oficial.")
+        row = dict(ROW, section="§2 — Conferência financeira simulada",
+                   content="## §2 — Conferência financeira simulada\n" + quote)
+        snapshot = copy.deepcopy(SNAPSHOT)
+        snapshot["lines"][0]["rule"]["section_ref"] = row["section"]
+        response = {"status": "grounded",
+                    "answer": ("A diferença ocorre porque o valor unitário reclamado excede o teto "
+                               "fictício estabelecido, sendo aplicada a regra de cap de 1400 cêntimos "
+                               "conforme definido em §2 — Conferência financeira simulada."),
+                    "evidence": [{"chunk_id": 8, "quote": row["content"].replace("\n", r"\n")}]}
+        self.policy.return_value = [row]
+        self.read.return_value = snapshot
+        self.generator.return_value = response
+        result = self.run_agent()
+        self.assertEqual(result["status"], "grounded", result)
+        self.assertEqual(result["answer"], response["answer"])
+        self.assertEqual(result["citations"][0]["quote"], row["content"])
+        self.assertEqual(result["facts"], snapshot)
+
+    def test_cap_alias_wrong_or_extra_amount_rejected(self):
+        for answer in ("Aplica-se a regra de cap de 1200 cêntimos.",
+                       "Aplica-se a regra de cap de 1400 cêntimos; o valor apurado é 1400 cêntimos.",
+                       "Aplica-se o cap de 1400 cêntimos.",
+                       "Aplica-se a regra de cap de 1400 cêntimos conforme §9."):
+            with self.subTest(answer=answer):
+                self.generator.return_value = dict(ANSWER, answer=answer)
+                self.assertEqual(self.run_agent()["reason"], "invalid_model_response")
+
+    def test_cap_alias_requires_rule_and_documentary_evidence(self):
+        response = dict(ANSWER, answer="Aplica-se a regra de cap de 1400 cêntimos.")
+        self.generator.return_value = response
+        for key, value in (("cap_cents",1200), ("version","1.0"), ("section_ref","§3")):
+            with self.subTest(key=key):
+                snapshot = copy.deepcopy(SNAPSHOT)
+                snapshot["lines"][0]["rule"][key] = value
+                self.read.return_value = snapshot
+                self.assertEqual(self.run_agent()["reason"], "invalid_model_response")
+        self.read.return_value = SNAPSHOT
+        self.generator.return_value = dict(response,evidence=[{"chunk_id":8,"quote":"limita o valor unitário."}])
+        self.assertEqual(self.run_agent()["reason"], "invalid_model_response")
+
+    def test_cap_alias_does_not_replace_literal_source_rule(self):
+        row = dict(ROW, content="A regra de cap de 1400 cêntimos limita o valor unitário.")
+        self.policy.return_value = [row]
+        self.generator.return_value = dict(ANSWER, answer="Aplica-se a regra de cap de 1400 cêntimos.",
+            evidence=[{"chunk_id":8,"quote":row["content"]}])
+        self.assertEqual(self.run_agent()["reason"], "invalid_model_response")
+
     def test_full_source_chunk_at_size_bound(self):
         source = "a" * 1200
         self.assertEqual(verified_quote(source, source), source)

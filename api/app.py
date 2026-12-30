@@ -8,11 +8,28 @@ import psycopg
 from psycopg.rows import dict_row
 
 app = Flask(__name__)
-API_TOKEN = os.environ["LAB_API_TOKEN"]
-OPERATOR_TOKEN = os.environ.get("LAB_OPERATOR_TOKEN", "ccm-lab-operator-demo")
-APPROVER_TOKEN = os.environ.get("LAB_APPROVER_TOKEN", "ccm-lab-approver-demo")
-if not all((API_TOKEN, OPERATOR_TOKEN, APPROVER_TOKEN)) or len({API_TOKEN, OPERATOR_TOKEN, APPROVER_TOKEN}) != 3:
-    raise RuntimeError("The three lab access tokens must differ")
+MODE = os.environ.get("LAB_MODE","local")
+if MODE not in {"local","remote"}:
+    raise RuntimeError("Invalid LAB_MODE")
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+API_TOKEN = os.environ.get("LAB_API_TOKEN","")
+OPERATOR_TOKEN = os.environ.get("LAB_OPERATOR_TOKEN","ccm-lab-operator-demo")
+APPROVER_TOKEN = os.environ.get("LAB_APPROVER_TOKEN","ccm-lab-approver-demo")
+REMOTE_TOKEN = os.environ.get("LAB_REMOTE_TOKEN","")
+if MODE == "local":
+    if not all((API_TOKEN, OPERATOR_TOKEN, APPROVER_TOKEN)) or len({API_TOKEN, OPERATOR_TOKEN, APPROVER_TOKEN}) != 3:
+        raise RuntimeError("The three lab access tokens must differ")
+elif len(REMOTE_TOKEN) < 32 or REMOTE_TOKEN.strip() != REMOTE_TOKEN or not REMOTE_TOKEN.isascii():
+    raise RuntimeError("Configure a dedicated random LAB_REMOTE_TOKEN (minimum 32 ASCII characters)")
+from jobs import JobError, enqueue, read as read_job
+
+def matches(supplied,token):
+    return bool(token) and hmac.compare_digest(supplied.encode("utf-8"),f"Bearer {token}".encode("utf-8"))
+
+# Explicit endpoints, not Host or client headers, determine the remote permissions.
+REMOTE_READ = {"areas","services","provider","authorisation","invoice_index",
+               "get_invoice_results","invoice_disputes","invoice_audit","read_dispute","preview_invoice_guide","job_status"}
+REMOTE_POST = {"submit_knowledge","submit_agent"}
 
 
 def query(sql, params=()):
@@ -29,21 +46,56 @@ def query(sql, params=()):
 
 @app.before_request
 def authenticate():
-    # Token de demonstração de acesso ao laboratório inteiro.
-    # Não representa identidade real, perfil ou RBAC.
-    if request.path.startswith("/api/v1/"):
-        supplied = request.headers.get("Authorization", "")
-        path = request.path
-        operator_route = (path == "/api/v1/invoices" or path.startswith("/api/v1/invoices/")
-                          or path == "/api/v1/cycles" or path.startswith("/api/v1/cycles/") or path == "/api/v1/agent/ask"
-                          or path.startswith("/api/v1/disputes/"))
-        approver_route = (request.method == "POST" and
-                          ((path.startswith("/api/v1/invoices/") and path.endswith("/guide/approve"))
-                           or (path.startswith("/api/v1/disputes/") and path.endswith("/decision"))))
-        token = APPROVER_TOKEN if approver_route else OPERATOR_TOKEN if operator_route else API_TOKEN
-        expected = f"Bearer {token}"
-        if not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
-            return jsonify(error="unauthorized"), 401
+    if not request.path.startswith("/api/v1/"):
+        return
+    supplied = request.headers.get("Authorization", "")
+    if MODE == "remote":
+        if not matches(supplied,REMOTE_TOKEN):
+            return jsonify(error="unauthorized"),401
+        if not ((request.method in {"GET","HEAD"} and request.endpoint in REMOTE_READ)
+                or (request.method == "POST" and request.endpoint in REMOTE_POST)):
+            return jsonify(error="remote_read_only"),403
+        return
+    path = request.path
+    # Polling requires the same role as submission; scope is checked again against the row.
+    if request.endpoint == "job_status":
+        if not any(matches(supplied,t) for t in (API_TOKEN,OPERATOR_TOKEN)):
+            return jsonify(error="unauthorized"),401
+        return
+    operator_route = (path == "/api/v1/invoices" or path.startswith("/api/v1/invoices/")
+                      or path == "/api/v1/cycles" or path.startswith("/api/v1/cycles/")
+                      or request.endpoint in {"agent_ask","submit_agent"}
+                      or path.startswith("/api/v1/disputes/"))
+    approver_route = (request.method == "POST" and
+                      ((path.startswith("/api/v1/invoices/") and path.endswith("/guide/approve"))
+                       or (path.startswith("/api/v1/disputes/") and path.endswith("/decision"))))
+    token = APPROVER_TOKEN if approver_route else OPERATOR_TOKEN if operator_route else API_TOKEN
+    if not matches(supplied,token):
+        return jsonify(error="unauthorized"),401
+
+@app.errorhandler(JobError)
+def handle_job_error(error):
+    response = jsonify(error=error.code)
+    if error.status == 429:
+        response.headers["Retry-After"]="30"
+    return response,error.status
+
+def owner_scope():
+    if MODE == "remote":
+        return "remote"
+    return "local_agent" if matches(request.headers.get("Authorization",""),OPERATOR_TOKEN) else "local_knowledge"
+
+@app.post("/api/v1/jobs/knowledge")
+def submit_knowledge():
+    return jsonify(enqueue("knowledge",owner_scope(),request.get_json(silent=True))),202
+
+@app.post("/api/v1/jobs/agent")
+def submit_agent():
+    return jsonify(enqueue("agent",owner_scope(),request.get_json(silent=True))),202
+
+@app.get("/api/v1/jobs/<job_id>")
+def job_status(job_id):
+    return jsonify(read_job(job_id,owner_scope()))
 
 
 @app.errorhandler(psycopg.Error)
@@ -60,7 +112,7 @@ def health():
                (SELECT count(*) FROM area) AS areas
     """)[0]
     ready = bool(result["pgvector"]) and result["areas"] == 6
-    return jsonify(status="ok" if ready else "not_ready", **result), 200 if ready else 503
+    return jsonify(status="ok" if ready else "not_ready", mode=MODE, **result), 200 if ready else 503
 
 
 @app.get("/api/v1/areas")
@@ -200,12 +252,12 @@ def human_dispute_decision(dispute_id):
 # Local presentation layer: no tokens are embedded by the API in HTML or cookies.
 @app.get("/")
 def lab_ui():
-    return send_from_directory(app.static_folder, "index.html")
+    return send_from_directory(app.static_folder, "remote.html" if MODE=="remote" else "index.html")
 
 
 # Only authored project documentation; never serve original corpus or arbitrary paths.
 DOCS_DIR = Path(__file__).resolve().parent / "docs" / "project"
-DOCS_ASSETS = {"index.html", "architecture.svg", "erd-business.svg", "erd-docs.svg", "flow.svg"}
+DOCS_ASSETS = {"index.html", "architecture.svg", "erd-business.svg", "erd-docs.svg", "flow.svg", "remote-queue.svg"}
 
 
 @app.get("/docs")

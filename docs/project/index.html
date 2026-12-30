@@ -2,7 +2,7 @@
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCM Lab — Documentação</title><link rel="stylesheet" href="/static/style.css"></head>
 <body id="top"><header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Documentação técnica</small></div></div><div class="top-status"><span class="simulation">Ambiente fictício</span><a href="/">Abrir aplicação</a></div></header>
-<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a></nav><div class="sidebar-bottom">Fase 7.1B · Laboratório independente</div></aside>
+<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a><a href="#08-publicacao">Publicação remota e fila de IA</a></nav><div class="sidebar-bottom">Fase 7.1B · Laboratório independente</div></aside>
 <main class="docs-content"><h1>Documentação do projeto</h1><p>Requisitos, arquitetura, instalação e demonstração técnica.</p><article id="01-requisitos"><h2>Requisitos e contexto</h2>
 <p>CCM Lab é um laboratório independente de aprendizagem, inspirado no domínio de conferência de faturação em saúde. Não é um produto da SPMS ou do SNS, não replica o seu sistema interno e não executa pagamentos. Os prestadores, faturas, regras, prazos, valores e ciclos são fictícios.</p>
 <h3>Matriz de correspondência com a vaga</h3>
@@ -25,7 +25,7 @@
 <li>RF05: receber faturas idempotentemente e conferir por ciclo, com valores inteiros em cêntimos.</li>
 <li>RF06: explicar resultados usando ferramentas autorizadas, sem alterar decisões ou montantes.</li>
 <li>RF07: registar contestação, revisão e decisão humana, emitir guia fictícia elegível.</li>
-<li>RF08: consultar auditoria, evidência, estado da fatura e resultado por interface/API.</li>
+<li>RF08: consultar auditoria, evidência, estado do ciclo e resultado por interface/API.</li>
 <li>RF09: disponibilizar documentação e instalação apenas com documentos sintéticos.</li>
 </ul>
 <h3>Requisitos não funcionais e limites</h3>
@@ -38,7 +38,7 @@
 <li>Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual, publicação segura e métricas quantitativas ainda precisam de validação.</li>
 </ul><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="02-arquitetura"><h2>Arquitetura e fluxos</h2>
-<p>O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Não há necessidade de microserviços adicionais para este laboratório.</p>
+<p>O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Na fase 7.2B, acrescentámos um worker de fila e uma instância opcional da mesma API com modo remoto de consulta. Não há Redis nem broker adicional.</p>
 <figure><a href="/docs/architecture.svg" target="_blank" rel="noopener"><img src="/docs/architecture.svg" alt="Arquitetura lógica, rede Docker interna e fluxo documental"></a><figcaption>Arquitetura lógica, rede Docker interna e fluxo documental — abrir diagrama em tamanho integral.</figcaption></figure>
 <h3>Componentes</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">Componente</th><th scope="col">Responsabilidade</th></tr></thead><tbody>
@@ -49,6 +49,7 @@
 <tr><td>api/rag.py</td><td>Contexto filtrado, prompt, LLM e validação de evidências</td></tr>
 <tr><td>api/conference.py</td><td>Receção idempotente, validação e cálculo determinístico</td></tr>
 <tr><td>api/agent.py</td><td>Orquestração do Tool Calling, ferramentas permitidas e validação</td></tr>
+<tr><td>api/jobs.py e worker.py</td><td>Admissão, fila persistente, claim e processamento assíncrono</td></tr>
 <tr><td>api/workflow.py</td><td>Contestação, aprovação, guia e auditoria</td></tr>
 <tr><td>db/</td><td>Esquema, seed, migrações e acesso de leitura opcional</td></tr>
 <tr><td>docs/</td><td>Corpus fictício, manifest histórico e documentação técnica</td></tr>
@@ -73,11 +74,11 @@
 <li>O agente tem ferramentas de leitura e não tem funções de aprovação ou alteração.</li>
 <li>A guia exige decisão humana explícita, total confirmado, ausência de bloqueios e validação novamente pelo servidor.</li>
 <li>A API está ligada a 127.0.0.1:8097 por padrão. O banco e Ollama não publicam portas por padrão.</li>
-<li>O ambiente atual não deve ser exposto por túnel sem a Fase 7.2. Tokens padrão estão no código da interface para demo local. Chamadas síncronas de LLM podem ultrapassar o timeout de um proxy remoto.</li>
+<li>A API local 8097 nunca deve ser exposta pelo túnel. A fase 7.2B acrescenta a API remota 8099 com token dedicado e fila assíncrona; o Access deve permanecer ativo. As rotas síncronas locais podem ultrapassar o timeout de um proxy remoto.</li>
 <li>O laboratório não envia documentos a serviços de LLM externos; o primeiro setup descarrega dependências e pesos de modelos.</li>
 </ul><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="03-modelo-dados"><h2>Modelo entidade-relacionamento (MER)</h2>
-<p>O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 006. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.</p>
+<p>O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 007. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.</p>
 <h3>Domínio financeiro</h3>
 <figure><a href="/docs/erd-business.svg" target="_blank" rel="noopener"><img src="/docs/erd-business.svg" alt="MER financeiro: prestadores, faturas, resultados, contestação e guias"></a><figcaption>MER financeiro: prestadores, faturas, resultados, contestação e guias — abrir diagrama em tamanho integral.</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th scope="col">Entidade</th><th scope="col">Chaves e finalidade</th></tr></thead><tbody>
@@ -113,7 +114,8 @@
 <li>Datas e quantidades possuem checks; cêntimos inteiros evitam erros de arredondamento.</li>
 <li>A chave única por linha evita duplicar resultados e a chave de faturação permite deteção de payload conflitante.</li>
 <li>O armazenamento dos vetores no mesmo banco simplifica a consistência com os chunks.</li>
-<li>Não existem tabelas de utilizadores, sessões, jobs assíncronos ou pagamentos reais nesta versão.</li>
+<li>ai_job (migração 007) é uma entidade independente, sem FK de negócio: PK UUID, tipo, perfil, estado, payload JSONB temporário, resultado JSONB, código de erro e timestamps. A fila não altera decisões financeiras.</li>
+<li>Não existem tabelas de utilizadores, sessões ou pagamentos reais nesta versão.</li>
 </ul><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="04-instalacao"><h2>Instalação e configuração</h2>
 <h3>Pré-requisitos</h3>
@@ -129,20 +131,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1</code></
 <p>O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome, uma porta livre e um projeto Compose distinto (por exemplo, $env:COMPOSE_PROJECT_NAME = &#x27;ccm-lab-clean&#x27;). Mantenha esse nome nas próximas chamadas Compose para não misturar volumes. Não use down -v.</p>
 <h3>Ordem manual equivalente (PowerShell)</h3>
 <pre><code>if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-docker compose up -d --build --wait --wait-timeout 180
+docker compose up -d --build --wait --wait-timeout 180 db api llm
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/003_document_ingestion.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/004_embeddings.sql
 docker compose exec -T api python ingestion.py --ingest --profile synthetic
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/005_conference.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
 docker compose exec -T api python embeddings.py --index
 docker compose exec -T llm ollama pull qwen3:4b-instruct
+docker compose up -d --build worker
 docker compose exec -T api python tests/seed_demo.py
 docker compose exec -T api python tests/acceptance_fase7_1b.py</code></pre>
 <p>Abra http://localhost:8097 e http://localhost:8097/docs. A saúde da API testa a base de dados e a extensão, mas não garante que o LLM e os embeddings já estejam disponíveis.</p>
 <h3>Atualizar instalação existente</h3>
 <p>Extraia o pacote incremental na raiz ou faça git pull após o commit da versão. Preserve .env, docs/original e os volumes. Se o corpus, embeddings e migrações anteriores já estiverem preparados, não execute novamente o instalador de raiz.</p>
-<pre><code>docker compose up -d --build api
+<pre><code>docker compose up -d db llm
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
+docker compose up -d --build api worker
 docker compose exec -T api python tests/test_ingestion_profile.py
 docker compose exec -T api python tests/acceptance_fase7_1b.py</code></pre>
 <p>O modo full continua a ser o padrão da ingestão e exige os seis PDFs originais exatos do manifest histórico. Para quem possui o material autorizado localmente: docker compose exec -T api python ingestion.py --ingest --profile full. A opção synthetic não apaga entradas históricas previamente ingeridas; num banco novo elas não existem. Se uma versão divergir em hash, não altere o banco para contornar a verificação: confirme os ficheiros originais e finais de linha. Nunca distribua PDFs sem autorização.</p>
@@ -166,6 +172,7 @@ docker compose start</code></pre>
 <li>A página Documentação abre noutra aba, para preservar os campos da operação na aba original. Limpar tokens após uso.</li>
 </ul>
 <h3>API REST</h3>
+<p>A interface da fase 7.2B utiliza tarefas assíncronas. As chamadas síncronas abaixo destinam-se somente ao ambiente local e mantêm compatibilidade. Para publicação externa, consulte a secção Publicação remota e fila de IA.</p>
 <p>Todos os paths abaixo começam em /api/v1, exceto /health. O token Bearer é obrigatório nas rotas /api/v1. Público, operador e aprovador são tokens de demonstração distintos; não representam contas individuais.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Método e path</th><th scope="col">Token</th><th scope="col">Função</th></tr></thead><tbody>
 <tr><td>GET /health</td><td>Nenhum</td><td>Estado da API e PostgreSQL</td></tr>
@@ -290,6 +297,8 @@ docker compose exec -T api python tests/acceptance_fase5a.py
 docker compose exec -T api python tests/acceptance_fase6.py
 docker compose exec -T api python tests/acceptance_fase7.py</code></pre>
 <p>A fase 7 utiliza fixtures de aceitação 5A e 6; execute-as antes. O mock DOM pode ser executado com Node instalado no host: node tests/test_ui_mock.js. Não substitui teste visual no navegador.</p>
+<h3>Fila de IA (7.2B)</h3>
+<p>Executar test_jobs.py, acceptance_queue.py e acceptance_fase72b.py no container api. O teste acceptance_queue.py usa uma tabela temporária e não altera as tarefas reais. Executar acceptance_fase72b.py também no container remote quando estiver ativo. Para inferência real, usar probe_async.py --kind knowledge ou --kind agent.</p>
 <h3>Testes com LLM ou corpus histórico</h3>
 <pre><code>docker compose exec -T api python tests/acceptance_fase4.py
 docker compose exec -T api python tests/acceptance_fase5b.py</code></pre>
@@ -308,4 +317,67 @@ docker compose exec -T api python tests/acceptance_fase5b.py</code></pre>
 <tr><td>Git, Docker e entrega</td><td>Commit versiona código; Compose reproduz serviços; volumes preservam dados</td></tr>
 </tbody></table></div>
 <h3>Estado e próximos passos</h3>
-<p>Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A próxima etapa é proteção do acesso remoto (incluindo chamadas demoradas); a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>
+<p>Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A fase 7.2B acrescenta a fila e o modo remoto; a fase 7.2C valida a publicação; a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="08-publicacao"><h2>Publicação remota e fila de IA</h2>
+<h3>Arquitetura</h3>
+<figure><a href="/docs/remote-queue.svg" target="_blank" rel="noopener"><img src="/docs/remote-queue.svg" alt="Publicação: API local e API remota separadas, fila PostgreSQL e worker"></a><figcaption>Publicação: API local e API remota separadas, fila PostgreSQL e worker — abrir diagrama em tamanho integral.</figcaption></figure>
+<p>O serviço api continua local na porta 8097. O serviço remote (perfil Compose opcional) tem porta 8099 em loopback, modo LAB_MODE=remote fixo, token dedicado e login PostgreSQL ccm_remote. Não encaminhar o túnel para 8097. A publicação pressupõe Cloudflare Access em todo o hostname ccm-lab.vohuprojects.com, autorização por e-mail e HTTPS. Não expor PostgreSQL, Ollama ou worker.</p>
+<p>O operador local mantém as funcionalidades antigas, incluindo rotas síncronas /knowledge/ask e /agent/ask usadas nos testes anteriores. A interface local e remota usa as novas rotas de tarefas. As rotas síncronas são negadas na API remota. Não executar chamadas síncronas/CLI concorrentes com o worker se a máquina tiver poucos recursos.</p>
+<h3>Segurança e limitações</h3>
+<ul>
+<li>A API remota aceita apenas token aleatório dedicado com 32 ou mais caracteres ASCII, não os tokens de demonstração local. A interface não contém o segredo; o avaliador introduz o token fornecido pelo responsável.</li>
+<li>A autorização usa uma lista explícita de endpoints e métodos em LAB_MODE=remote, independente de Host, Origin ou cabeçalhos fornecidos pelo cliente. Consultas de faturas, regras, auditoria, guias e contestações são possíveis; mutações de negócio são negadas.</li>
+<li>O utilizador ccm_remote tem SELECT nas tabelas necessárias e SELECT/INSERT em ai_job. Não tem INSERT/UPDATE/DELETE de negócio, nem UPDATE/DELETE na fila nem SELECT nos chunks/vetores. Os workers usam a conta local existente para ler as fontes e concluir as tarefas.</li>
+<li>O token é partilhado pelo grupo de avaliadores; não representa identidades individuais. A autenticação individual é do Cloudflare Access. Tarefas são protegidas por um UUID aleatório não enumerável e pelo perfil/token; não há listagem remota de tarefas. Não partilhe IDs de tarefa entre utilizadores.</li>
+<li>A base de negócio é partilhada com o laboratório local e contém somente dados e regras fictícios. Não inserir nomes reais, dados pessoais, segredos ou documentos privados em perguntas/observações. O perfil remoto não é uma instância multi-tenant isolada.</li>
+<li>O worker limita a fila a três tarefas ativas, incluindo a que está em execução, e admite no máximo seis submissões remotas numa janela móvel de 10 minutos (limite global, não por visitante). A limitação não abrange chamadas síncronas locais.</li>
+<li>A fila guarda o payload durante o processamento e elimina-o após conclusão ou falha. Resultado e metadados são retidos até 24 horas, com limpeza pelo worker quando disponível. UUIDs e tempos podem aparecer nos logs, nunca tokens ou perguntas nos logs do worker.</li>
+<li>Um lock de sessão PostgreSQL mantém um único worker. FOR UPDATE SKIP LOCKED reivindica uma tarefa em transação curta. O worker marca tarefas interrompidas como failed quando reinicia; não executa novamente automaticamente. Um job na fila por mais de 60 minutos expira no próximo ciclo de manutenção. A saúde HTTP não comprova disponibilidade do worker ou LLM.</li>
+<li>Este é um laboratório, não uma arquitetura de produção. Para produção, seria necessário identidade por tarefa, isolamento de dados, auditoria de acessos, validação do JWT do Access no origin, quotas por identidade e supervisão de workers com failover.</li>
+</ul>
+<h3>Contrato assíncrono</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Método</th><th scope="col">Endpoint</th><th scope="col">Resposta</th></tr></thead><tbody>
+<tr><td>POST</td><td>/api/v1/jobs/knowledge</td><td>202, id e status queued</td></tr>
+<tr><td>POST</td><td>/api/v1/jobs/agent</td><td>202, id e status queued</td></tr>
+<tr><td>GET</td><td>/api/v1/jobs/{id}</td><td>200, queued/running/succeeded/failed</td></tr>
+<tr><td>POST</td><td>fila cheia ou limite global remoto</td><td>429, Retry-After: 30</td></tr>
+</tbody></table></div>
+<p>O payload usa os mesmos campos das rotas síncronas. A resposta final, em result, é a saída original do RAG ou agente, incluindo status grounded/insufficient/conflict e citações. Não confundir o estado técnico succeeded com a qualidade grounded. Erro de infraestrutura usa failed e error_code estável. Uma resposta HTTP 202 não significa trabalho concluído.</p>
+<h3>Ativar a demonstração remota</h3>
+<p>Na instalação existente, mantenha o Access restrito ao seu e-mail durante as alterações. Primeiro aplique a migração 007 e atualize api/worker. O script setup.ps1 atualizado aplica 007 para clones novos.</p>
+<pre><code>docker compose up -d db llm
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
+docker compose up -d --build api worker
+docker compose exec -T api python tests/test_jobs.py
+docker compose exec -T api python tests/acceptance_queue.py
+docker compose exec -T api python tests/acceptance_fase72b.py
+docker compose exec -T api python tests/probe_async.py --kind knowledge</code></pre>
+<p>Criar a conta PostgreSQL com privilégios mínimos e definir a senha interativamente. Gere segredos distintos, guarde exclusivamente em .env (ignorado no Git) e não envie o seu valor em logs ou mensagens.</p>
+<pre><code>Get-Content -Raw db/remote_reader.sql | docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1
+docker compose exec db psql -X -U ccm_lab -d ccm_lab</code></pre>
+<p>No psql, execute:</p>
+<pre><code>\password ccm_remote
+\q</code></pre>
+<p>Para gerar dois valores aleatórios, execute duas vezes:</p>
+<pre><code>docker compose exec -T api python -c &quot;import secrets; print(secrets.token_urlsafe(32))&quot;</code></pre>
+<p>Use um valor como senha ccm_remote definida no psql e em LAB_REMOTE_DB_PASSWORD; outro como LAB_REMOTE_TOKEN. No .env, acrescente sem duplicar variáveis:</p>
+<pre><code>LAB_REMOTE_PORT=8099
+LAB_REMOTE_DB_PASSWORD=SEU_SEGREDO_POSTGRESQL
+LAB_REMOTE_TOKEN=SEU_TOKEN_ALEATORIO_DISTINTO</code></pre>
+<p>Substitua os placeholders. Não modifique as credenciais locais já existentes.</p>
+<pre><code>docker compose --profile remote up -d --build remote
+docker compose --profile remote ps
+docker compose --profile remote exec -T remote python tests/acceptance_fase72b.py
+docker compose --profile remote exec -T remote python tests/probe_async.py --kind agent
+Invoke-RestMethod http://127.0.0.1:8099/health</code></pre>
+<p>O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. O botão de tokens locais e controles de edição estão ocultos.</p>
+<p>Após validar, altere exclusivamente a regra do CCM Lab no config.yml do túnel:</p>
+<pre><code>  - hostname: ccm-lab.vohuprojects.com
+    service: http://127.0.0.1:8099</code></pre>
+<p>Valide ingress e reinicie o serviço cloudflared conforme instalação atual. A regra final http_status:404 permanece por último; as demais regras e DNS não mudam. Reiniciar o túnel poderá interromper brevemente os outros sites.</p>
+<p>Verifique em janela privada que o Access bloqueia /, /docs, /health e /api/v1/invoices sem sessão. Autentique-se, confira mode=remote em /health, introduza o token remoto e teste uma consulta RAG e uma do agente. Não convide avaliadores antes dessa validação. Caso precise retirar a demo, pare o serviço remote e mantenha Access; nunca volte a expor a porta 8097.</p>
+<pre><code>docker compose --profile remote stop remote</code></pre>
+<h3>Inspeção administrativa e diagnóstico</h3>
+<pre><code>docker compose logs --tail=80 worker
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -c &quot;SELECT id,kind,status,created_at,started_at,finished_at,error_code FROM ai_job ORDER BY created_at DESC LIMIT 20;&quot;</code></pre>
+<p>O intervalo started_at - created_at mede espera na fila, finished_at - started_at mede processamento. A avaliação sistemática da qualidade e desempenho é uma fase posterior. Não envie outputs que contenham segredos. Se o worker falhar, examine os logs e reinicie; não remova volumes e não execute UPDATE manual nos jobs.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>

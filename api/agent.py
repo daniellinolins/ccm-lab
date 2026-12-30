@@ -213,7 +213,11 @@ def verify(result, rows, snapshot=None):
                             remove_verified_section, answer)
     # Only a cap linked to the recorded rule AND the verified citation may
     # appear in prose. Do not treat arbitrary numbers in a quote as amounts.
-    cap_pattern = re.compile(r"\bteto fictício de ([0-9]+) cêntimos\b", re.IGNORECASE)
+    # Keep documentary evidence strict: the synthetic source must literally
+    # state the cap. Accept the observed synonym only in the model's answer.
+    source_cap_pattern = re.compile(r"\bteto fictício de ([0-9]+) cêntimos\b", re.IGNORECASE)
+    answer_cap_pattern = re.compile(
+        r"\b(?:teto fictício|regra de cap) de ([0-9]+) cêntimos\b", re.IGNORECASE)
     allowed_caps = set()
     for citation in citations:
         for line in (snapshot or {}).get("lines", []):
@@ -222,13 +226,13 @@ def verify(result, rows, snapshot=None):
             if (type(cap) is int and cap >= 0
                 and all(rule.get(key) == citation.get(key) for key in ("document_id", "version"))
                 and rule.get("section_ref") == citation.get("section")
-                and any(int(m.group(1)) == cap for m in cap_pattern.finditer(clean(citation["quote"])))):
+                and any(int(m.group(1)) == cap for m in source_cap_pattern.finditer(clean(citation["quote"])))):
                 allowed_caps.add(cap)
 
     def remove_verified_cap(match):
         return "" if int(match.group(1)) in allowed_caps else match.group(0)
 
-    remaining_text = cap_pattern.sub(remove_verified_cap, clean(remaining_text))
+    remaining_text = answer_cap_pattern.sub(remove_verified_cap, clean(remaining_text))
     if re.search(r"\d", remaining_text):
         raise InvalidModelResponse("Unverified numeric value or section in answer")
     return answer, citations

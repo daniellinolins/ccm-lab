@@ -1,5 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const remote = !!$("remoteMode");
 const state = {tab:"conference", busy:false, invoice:null, guide:null, dispute:null, timer:null};
 const labels = {
   validated:"Validada", received:"Recebida", pending:"Pendente", manual_review:"Revisão manual",
@@ -54,14 +55,16 @@ async function run(message,fn){
   finally{clearInterval(state.timer);state.busy=false;document.querySelectorAll("button,input,select,textarea").forEach(e=>e.disabled=false);syncButtons();}
 }
 async function api(endpoint,role="operator",method="GET",body){
-  const token=$(role+"Token").value.trim();
+  const token=$((remote?"public":role)+"Token").value.trim();
+  if(!token&&remote)throw new Error("Preencha o token de consulta.");
   if(!token)throw new Error("Preencha o token de "+({operator:"operador",public:"público",approver:"aprovador"}[role])+".");
   const opts={method,headers:{"Authorization":"Bearer "+token,"Accept":"application/json"}};
   if(body!==undefined){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
   const res=await fetch("/api/v1"+endpoint,opts);let data;
   try{data=await res.json();}catch{throw new Error("Resposta não JSON (HTTP "+res.status+").");}
   if(!res.ok){
-    if(res.status===401)throw new Error("HTTP 401 — token de "+role+" inválido ou não autorizado.");
+    if(res.status===401)throw new Error("HTTP 401 — token inválido ou não autorizado.");
+    if(res.status===429)throw new Error("Fila ocupada ou limite de pedidos atingido. Aguarde antes de tentar novamente.");
     throw new Error("HTTP "+res.status+" — "+label(data.error||data.reason||"Pedido não concluído"));
   }
   return data;
@@ -112,6 +115,23 @@ async function loadInvoice(){
   resetInvoice();const data=await api(path()+"/results");renderInvoice(data);
   if(state.tab==="workflow")await loadWorkflow();
 }
+async function asyncAsk(kind,role,body,target){
+  const job=await api("/jobs/"+kind,role,"POST",body);
+  if(!job.id)throw new Error("Resposta de tarefa inválida.");
+  const jobId=job.id, deadline=Date.now()+65*60*1000;
+  let current=job;
+  const states={queued:"Na fila — aguarda worker",running:"Em processamento — inferência e validação",succeeded:"Concluída",failed:"Falhou"};
+  while(true){
+    empty(target,(states[current.status]||"Estado desconhecido")+" · tarefa "+jobId);
+    if(current.status==="succeeded")return current.result;
+    if(current.status==="failed")throw new Error("Tarefa "+jobId+" falhou: "+current.error_code);
+    if(!["queued","running"].includes(current.status))throw new Error("Estado de tarefa inválido.");
+    if(Date.now()>deadline)throw new Error("Tempo de consulta excedido. ID da tarefa: "+jobId);
+    await new Promise(resolve=>setTimeout(resolve,3000));
+    try{current=await api("/jobs/"+encodeURIComponent(jobId),role);}
+    catch(err){throw new Error(err.message+" · tarefa "+jobId+" (não reenviada automaticamente)");}
+  }
+}
 function responseView(data,target,isAgent){
   const e=box(target), p=element("section",null,"panel"), h=element("div",null,"response-head");h.append(element("h2","Resposta"),pill(data.status));p.append(h,element("p",data.answer||"Sem resposta.","answer"));
   if(data.reason)p.append(element("div","Motivo: "+data.reason,"metadata"));
@@ -150,8 +170,8 @@ async function loadWorkflow(){
   if(audit.length)a.append(table(["Data","Perfil","Ação","Entidade"],audit.map(v=>[v.created_at,v.actor,v.action,v.entity_id])));else empty(a,"Nenhum evento encontrado.");
   $("workflowRaw").textContent=JSON.stringify({guide:g,disputes,audit},null,2);
 }
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="workflow"&&$("operatorToken").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
-$("demoTokens").addEventListener("click",()=>{ $("publicToken").value="ccm-lab-local-demo";$("operatorToken").value="ccm-lab-operator-demo";$("approverToken").value="ccm-lab-approver-demo";run("A consultar faturas",async()=>{await loadList();await loadInvoice();});});
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="workflow"&&$((remote?"public":"operator")+"Token").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
+$("demoTokens").addEventListener("click",()=>{if(remote)return; $("publicToken").value="ccm-lab-local-demo";$("operatorToken").value="ccm-lab-operator-demo";$("approverToken").value="ccm-lab-approver-demo";run("A consultar faturas",async()=>{await loadList();await loadInvoice();});});
 $("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
 $("reloadList").addEventListener("click",()=>run("A listar faturas",loadList));
 $("invoiceList").addEventListener("change",()=>{if($("invoiceList").value){$("invoiceId").value=$("invoiceList").value;run("A consultar fatura",loadInvoice);}});
@@ -163,8 +183,8 @@ $("receiveInvoice").addEventListener("click",()=>run("A receber fatura",async()=
 $("conferCycle").addEventListener("click",()=>run("A conferir ciclo",async()=>{const c=$("cycleId").value;if(!c)throw new Error("Selecione a competência.");const r=await api("/cycles/"+encodeURIComponent(c)+"/conference","operator","POST");const e=box($("cycleResult"));e.append(element("h3",r.processed_lines+" linhas processadas"),element("p",r.processed_invoices+" faturas processadas · "+r.cycle_id));if(state.invoice?.invoice?.id===id()){const data=await api(path()+"/results");renderInvoice(data);}}));
 $("rag2026").addEventListener("click",()=>{$("asOf").value="2026-12-10";});
 $("rag2027").addEventListener("click",()=>{$("asOf").value="2027-01-12";});
-$("askRag").addEventListener("click",()=>run("O modelo está a gerar a resposta RAG",async()=>{const question=$("ragQuestion").value.trim(),as_of=$("asOf").value;if(!question||!as_of)throw new Error("Informe a pergunta e a data.");empty($("ragOutput"),"Aguarda resposta do modelo…");const r=await api("/knowledge/ask","public","POST",{question,scope:$("scope").value,source:"synthetic",as_of,top_k:5});responseView(r,$("ragOutput"),false);}));
-$("askAgent").addEventListener("click",()=>run("O agente está a consultar ferramentas e gerar a resposta",async()=>{const question=$("agentQuestion").value.trim();if(!id()||!question)throw new Error("Informe a fatura e a pergunta.");empty($("agentOutput"),"Aguarda resposta do modelo…");const r=await api("/agent/ask","operator","POST",{invoice_id:id(),question});responseView(r,$("agentOutput"),true);}));
+$("askRag").addEventListener("click",()=>run("O modelo está a gerar a resposta RAG",async()=>{const question=$("ragQuestion").value.trim(),as_of=$("asOf").value;if(!question||!as_of)throw new Error("Informe a pergunta e a data.");empty($("ragOutput"),"Aguarda resposta do modelo…");const r=await asyncAsk("knowledge","public",{question,scope:$("scope").value,source:"synthetic",as_of,top_k:5},$("ragOutput"));responseView(r,$("ragOutput"),false);}));
+$("askAgent").addEventListener("click",()=>run("O agente está a consultar ferramentas e gerar a resposta",async()=>{const question=$("agentQuestion").value.trim();if(!id()||!question)throw new Error("Informe a fatura e a pergunta.");empty($("agentOutput"),"Aguarda resposta do modelo…");const r=await asyncAsk("agent","operator",{invoice_id:id(),question},$("agentOutput"));responseView(r,$("agentOutput"),true);}));
 $("refreshWorkflow").addEventListener("click",()=>run("A atualizar workflow",loadWorkflow));
 $("loadDispute").addEventListener("click",()=>run("A consultar contestação",async()=>renderDispute(await api("/disputes/"+encodeURIComponent($("disputeList").value)))));
 $("disputeList").addEventListener("change",()=>{state.dispute=null;empty($("disputeResult"),"Clique Consultar contestação.");syncButtons();});
