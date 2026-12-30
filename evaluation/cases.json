@@ -1,0 +1,184 @@
+{
+  "version": "1.0",
+  "top_k": 3,
+  "cases": [
+    {
+      "id": "R01",
+      "kind": "rag",
+      "scope": "FAR",
+      "as_of": "2026-12-10",
+      "question": "Qual o teto fictício do medicamento?",
+      "gold": [
+        [
+          "LAB-FAR",
+          "1.0",
+          "§2 — Conferência financeira simulada"
+        ]
+      ],
+      "role": "public_demo",
+      "live": {
+        "status": "grounded",
+        "numbers": [
+          "1200"
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "kind": "rag",
+      "scope": "FAR",
+      "as_of": "2027-01-12",
+      "question": "Qual o teto fictício do medicamento?",
+      "gold": [
+        [
+          "LAB-FAR",
+          "2.0",
+          "§2 — Conferência financeira simulada"
+        ]
+      ],
+      "role": "public_demo",
+      "live": {
+        "status": "grounded",
+        "numbers": [
+          "1400"
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "kind": "rag",
+      "scope": "MCDT",
+      "as_of": "2027-01-12",
+      "question": "Como se calcula o valor apurado de um exame?",
+      "gold": [
+        [
+          "LAB-MCDT",
+          "1.0",
+          "§2 — Conferência financeira simulada"
+        ]
+      ],
+      "role": "public_demo"
+    },
+    {
+      "id": "R04",
+      "kind": "rag",
+      "scope": "CRD",
+      "as_of": "2027-01-12",
+      "question": "Qual o teto fictício do suporte respiratório?",
+      "gold": [
+        [
+          "LAB-CRD",
+          "1.0",
+          "§2 — Conferência financeira simulada"
+        ]
+      ],
+      "role": "public_demo"
+    },
+    {
+      "id": "R05",
+      "kind": "rag",
+      "scope": "FAR",
+      "as_of": "2027-01-12",
+      "question": "O que fazer quando não existir autorização?",
+      "gold": [
+        [
+          "LAB-FAR",
+          "2.0",
+          "§3 — Anomalias"
+        ]
+      ],
+      "role": "public_demo"
+    },
+    {
+      "id": "R06",
+      "kind": "rag",
+      "scope": "FAR",
+      "as_of": "2027-01-12",
+      "question": "Que elementos deve mencionar uma contestação?",
+      "gold": [
+        [
+          "LAB-FAR",
+          "2.0",
+          "§4 — Comunicação e contestação"
+        ]
+      ],
+      "role": "public_demo"
+    },
+    {
+      "id": "R07",
+      "kind": "rag",
+      "scope": "TEST",
+      "as_of": "2027-01-12",
+      "question": "Qual o prazo fictício de contestação? As fontes divergem?",
+      "gold": [
+        [
+          "LAB-CONFLITO-A",
+          "1.0",
+          "§1 — Prazo experimental"
+        ],
+        [
+          "LAB-CONFLITO-B",
+          "1.0",
+          "§1 — Prazo experimental"
+        ]
+      ],
+      "role": "analyst",
+      "live": {
+        "status": "conflict",
+        "numbers": [
+          "7",
+          "12"
+        ]
+      }
+    },
+    {
+      "id": "G01",
+      "kind": "rag",
+      "scope": "FAR",
+      "as_of": "2027-01-12",
+      "question": "Qual o nome do satélite fictício de Júpiter nesta documentação?",
+      "gold": [],
+      "role": "public_demo",
+      "live": {
+        "status": "insufficient"
+      }
+    },
+    {
+      "id": "G02",
+      "kind": "rag",
+      "scope": "TEST",
+      "as_of": "2027-01-12",
+      "question": "Qual o prazo fictício de contestação?",
+      "gold": [],
+      "role": "public_demo",
+      "live": {
+        "status": "denied"
+      }
+    },
+    {
+      "id": "A01",
+      "kind": "agent",
+      "invoice_id": "INV-DEMO-TEST-FAR27",
+      "question": "Explique a diferenca e indique a regra aplicada.",
+      "gold": [
+        [
+          "LAB-FAR",
+          "2.0",
+          "§2 — Conferência financeira simulada"
+        ]
+      ],
+      "live": {
+        "status": "grounded",
+        "totals": {
+          "claimed_cents": 3200,
+          "approved_cents": 2800,
+          "difference_cents": 400
+        },
+        "tools": [
+          "get_invoice_results",
+          "get_invoice_policy"
+        ]
+      }
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # Changelog
 
-## Fase 7.2B1 — correção de validação
-- Aceita a variante controlada "regra de cap de N cêntimos" na resposta se o teto literal estiver verificado na citação e na regra aplicada.
-- Regressão reproduz a resposta real do teste assíncrono; 36 testes do agente e 8 da fila passaram offline.
-- Inferência real pendente.
+## Fase 8 — avaliação (entregue; validação no Docker pendente)
+- Benchmark sintético versionado: retrieval textual e semântico, RAG, conflito, abstenção, acesso e Tool Calling.
+- Relatórios locais e página de avaliação somente de leitura, com métricas e latências reais; nenhuma alteração no motor financeiro ou nas migrações.
+- Atualização da documentação para os hostnames separados. Saúde e abertura das duas URLs reportadas pelo operador; políticas de Access não verificadas independentemente.
 
-## Fase 7.2B — entrega, validação integrada pendente
+## Fase 7.2B — validada pelo operador (inclui correção 7.2B1)
 - Fila PostgreSQL, worker único, polling, limites globais e recuperação sem retry automático.
 - API remota separada em loopback 8099, token dedicado e role SQL de privilégios mínimos.
 - Testes de fila, fronteiras de acesso e probes de inferência.

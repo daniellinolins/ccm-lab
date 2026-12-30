@@ -4,7 +4,7 @@
 
 ![Publicação: API local e API remota separadas, fila PostgreSQL e worker](remote-queue.svg)
 
-O serviço api continua local na porta 8097. O serviço remote (perfil Compose opcional) tem porta 8099 em loopback, modo LAB_MODE=remote fixo, token dedicado e login PostgreSQL ccm_remote. Não encaminhar o túnel para 8097. A publicação pressupõe Cloudflare Access em todo o hostname ccm-lab.vohuprojects.com, autorização por e-mail e HTTPS. Não expor PostgreSQL, Ollama ou worker.
+O serviço api (administração) utiliza a porta 8097 em loopback. O serviço remote (perfil Compose opcional) tem porta 8099 em loopback, modo LAB_MODE=remote fixo, token dedicado e login PostgreSQL ccm_remote. O hostname de avaliação ccm-lab.vohuprojects.com deve encaminhar exclusivamente para 8099. O hostname administrativo separado ccm-lab-admin.vohuprojects.com pode encaminhar para 8097 somente com Cloudflare Access restrito ao responsável, MFA e tokens locais fortes e distintos; se não estiver protegido, mantenha-o apenas local. A publicação pressupõe Cloudflare Access em cada hostname, autorização por e-mail e HTTPS. Não expor PostgreSQL, Ollama ou worker.
 
 O operador local mantém as funcionalidades antigas, incluindo rotas síncronas /knowledge/ask e /agent/ask usadas nos testes anteriores. A interface local e remota usa as novas rotas de tarefas. As rotas síncronas são negadas na API remota. Não executar chamadas síncronas/CLI concorrentes com o worker se a máquina tiver poucos recursos.
 
@@ -85,16 +85,18 @@ Invoke-RestMethod http://127.0.0.1:8099/health
 
 O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. O botão de tokens locais e controles de edição estão ocultos.
 
-Após validar, altere exclusivamente a regra do CCM Lab no config.yml do túnel:
+Após validar, configure as regras específicas do CCM Lab no config.yml do túnel (admin opcional e protegido):
 
 ```yaml
   - hostname: ccm-lab.vohuprojects.com
     service: http://127.0.0.1:8099
+  - hostname: ccm-lab-admin.vohuprojects.com
+    service: http://127.0.0.1:8097
 ```
 
 Valide ingress e reinicie o serviço cloudflared conforme instalação atual. A regra final http_status:404 permanece por último; as demais regras e DNS não mudam. Reiniciar o túnel poderá interromper brevemente os outros sites.
 
-Verifique em janela privada que o Access bloqueia /, /docs, /health e /api/v1/invoices sem sessão. Autentique-se, confira mode=remote em /health, introduza o token remoto e teste uma consulta RAG e uma do agente. Não convide avaliadores antes dessa validação. Caso precise retirar a demo, pare o serviço remote e mantenha Access; nunca volte a expor a porta 8097.
+Verifique em janela privada que o Access bloqueia /, /docs, /evaluation, /health e /api/v1/invoices sem sessão em ambos os hostnames. Confirme que uma identidade de avaliador não acede ao hostname administrativo. Autentique-se, confira mode=remote em /health, introduza o token remoto e teste uma consulta RAG e uma do agente. Não convide avaliadores antes dessa validação. Caso precise retirar a demo, pare o serviço remote e mantenha Access; não encaminhe avaliadores para a porta 8097. Para retirar também o acesso administrativo externo, remova ou desative a regra correspondente.
 
 ```powershell
 docker compose --profile remote stop remote
@@ -107,4 +109,4 @@ docker compose logs --tail=80 worker
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -c "SELECT id,kind,status,created_at,started_at,finished_at,error_code FROM ai_job ORDER BY created_at DESC LIMIT 20;"
 ```
 
-O intervalo started_at - created_at mede espera na fila, finished_at - started_at mede processamento. A avaliação sistemática da qualidade e desempenho é uma fase posterior. Não envie outputs que contenham segredos. Se o worker falhar, examine os logs e reinicie; não remova volumes e não execute UPDATE manual nos jobs.
+O intervalo started_at - created_at mede espera na fila, finished_at - started_at mede processamento. A avaliação de recuperação e respostas é descrita na secção 09; os tempos apresentados nela não incluem a fila. Não envie outputs que contenham segredos. Se o worker falhar, examine os logs e reinicie; não remova volumes e não execute UPDATE manual nos jobs.

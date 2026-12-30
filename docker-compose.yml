@@ -56,6 +56,8 @@ services:
     volumes:
       - ./tests:/app/tests:ro
       - ./docs:/app/docs:ro
+      - ./evaluation:/app/evaluation:ro
+      - ./evaluation/reports:/app/evaluation/reports
       - model_cache:/model-cache
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
@@ -92,6 +94,7 @@ services:
       - "127.0.0.1:${LAB_REMOTE_PORT:-8099}:8000"
     volumes:
       - ./docs/project:/app/docs/project:ro
+      - ./evaluation/reports:/app/evaluation/reports:ro
       - ./tests:/app/tests:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]

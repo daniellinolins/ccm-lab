@@ -35,6 +35,7 @@ Na instalação **já preparada**, aplique a migração 007 e atualize api e wor
 | [Manual](docs/project/05-manual.md) | UI, API REST e CLI |
 | [Base de dados](docs/project/06-base-dados.md) | psql e DBeaver opcional com utilizador leitor |
 | [Publicação remota e fila de IA](docs/project/08-publicacao.md) | Access, serviço de consulta, jobs e worker |
+| [Avaliação da IA](docs/project/09-avaliacao.md) | Benchmark de recuperação, RAG, agente e latência |
 | [Testes e entrevista](docs/project/07-testes.md) | Aceitação, regressões e conceitos fundamentais |
 
 A documentação Markdown é a fonte editável. A página web estática é gerada com `python scripts/build_docs.py` (Python 3 stdlib, apenas para manutenção da documentação; não necessário para executar a aplicação). Os diagramas SVG são gerados a partir dos DOT em docs/project/diagrams com Graphviz (opcional para manutenção).
@@ -43,8 +44,12 @@ Consulte também [histórico das fases](CHANGELOG.md) e [Git](README_GIT.md). O 
 
 ## Estado
 
-Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B entregue e testada pelo operador. Fase 7.2A: túnel configurado pelo operador. Fase 7.2B: fila assíncrona e API remota de consulta entregues, validação Docker e publicação pendentes. Avaliação quantitativa fica para a fase 8.
+Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B entregue e testada pelo operador. Fase 7.2A: túnel configurado pelo operador. Fase 7.2B: fila assíncrona e API remota de consulta testadas pelo operador; hostnames e health checks reportados OK. Fase 8: benchmark entregue, execução real e validação Docker pendentes. Consulte README_FASE8.md.
 
 ## Segurança
 
-Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório. Os valores padrão são exclusivos da demo local e não devem ser ativados em publicação remota. Não exponha a API, PostgreSQL ou Ollama diretamente na Internet. O túnel deve apontar para 8099, nunca para 8097, e permanecer protegido por Cloudflare Access. A API remota aceita exclusivamente o token dedicado.
+Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório. Os valores padrão são exclusivos da demo local e não devem ser ativados em publicação remota. Não exponha a API, PostgreSQL ou Ollama diretamente na Internet. O hostname de avaliação aponta exclusivamente para 8099 e permanece protegido por Cloudflare Access. O hostname administrativo separado, se necessário, aponta para 8097 apenas com Access restrito ao responsável, MFA e tokens fortes distintos. Caso contrário mantenha 8097 apenas local. A API remota aceita exclusivamente o token dedicado.
+
+## Avaliação da IA
+
+Após instalar a Fase 8, execute `docker compose exec -T api python evaluate.py --stage retrieval` e, sem jobs de IA concorrentes, `docker compose exec -T api python evaluate.py --stage live`. Consulte os resultados em http://localhost:8097/evaluation ou no hostname de avaliação protegido.

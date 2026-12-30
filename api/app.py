@@ -273,10 +273,23 @@ def project_doc_asset(filename):
     return send_from_directory(DOCS_DIR, filename)
 
 
+# Only sanitized reports from the locally invoked benchmark. No execution endpoint.
+EVAL_REPORTS = Path(__file__).resolve().parent / "evaluation" / "reports"
+
+@app.get("/evaluation")
+def evaluation_page():
+    return send_from_directory(app.static_folder, "evaluation.html")
+
+@app.get("/evaluation/report/<stage>")
+def evaluation_report(stage):
+    if stage not in {"retrieval", "live"}:
+        abort(404)
+    return send_from_directory(EVAL_REPORTS, stage + ".json", mimetype="application/json")
+
 @app.after_request
 def ui_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path in {"/", "/docs"} or request.path.startswith(("/static/", "/docs/")):
+    if request.path in {"/", "/docs", "/evaluation"} or request.path.startswith(("/static/", "/docs/", "/evaluation/")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; "
             "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"

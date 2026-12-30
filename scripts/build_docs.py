@@ -78,7 +78,7 @@ def build():
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCM Lab — Documentação</title><link rel="stylesheet" href="/static/style.css"></head>
 <body id="top"><header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Documentação técnica</small></div></div><div class="top-status"><span class="simulation">Ambiente fictício</span><a href="/">Abrir aplicação</a></div></header>
-<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação">{nav}</nav><div class="sidebar-bottom">Fase 7.1B · Laboratório independente</div></aside>
+<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação">{nav}</nav><div class="sidebar-bottom">Laboratório independente</div></aside>
 <main class="docs-content"><h1>Documentação do projeto</h1><p>Requisitos, arquitetura, instalação e demonstração técnica.</p>{articles}<footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>
 """
 

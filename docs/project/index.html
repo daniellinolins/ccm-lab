@@ -2,7 +2,7 @@
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCM Lab — Documentação</title><link rel="stylesheet" href="/static/style.css"></head>
 <body id="top"><header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Documentação técnica</small></div></div><div class="top-status"><span class="simulation">Ambiente fictício</span><a href="/">Abrir aplicação</a></div></header>
-<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a><a href="#08-publicacao">Publicação remota e fila de IA</a></nav><div class="sidebar-bottom">Fase 7.1B · Laboratório independente</div></aside>
+<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a><a href="#08-publicacao">Publicação remota e fila de IA</a><a href="#09-avaliacao">Avaliação da IA</a></nav><div class="sidebar-bottom">Laboratório independente</div></aside>
 <main class="docs-content"><h1>Documentação do projeto</h1><p>Requisitos, arquitetura, instalação e demonstração técnica.</p><article id="01-requisitos"><h2>Requisitos e contexto</h2>
 <p>CCM Lab é um laboratório independente de aprendizagem, inspirado no domínio de conferência de faturação em saúde. Não é um produto da SPMS ou do SNS, não replica o seu sistema interno e não executa pagamentos. Os prestadores, faturas, regras, prazos, valores e ciclos são fictícios.</p>
 <h3>Matriz de correspondência com a vaga</h3>
@@ -321,7 +321,7 @@ docker compose exec -T api python tests/acceptance_fase5b.py</code></pre>
 <article id="08-publicacao"><h2>Publicação remota e fila de IA</h2>
 <h3>Arquitetura</h3>
 <figure><a href="/docs/remote-queue.svg" target="_blank" rel="noopener"><img src="/docs/remote-queue.svg" alt="Publicação: API local e API remota separadas, fila PostgreSQL e worker"></a><figcaption>Publicação: API local e API remota separadas, fila PostgreSQL e worker — abrir diagrama em tamanho integral.</figcaption></figure>
-<p>O serviço api continua local na porta 8097. O serviço remote (perfil Compose opcional) tem porta 8099 em loopback, modo LAB_MODE=remote fixo, token dedicado e login PostgreSQL ccm_remote. Não encaminhar o túnel para 8097. A publicação pressupõe Cloudflare Access em todo o hostname ccm-lab.vohuprojects.com, autorização por e-mail e HTTPS. Não expor PostgreSQL, Ollama ou worker.</p>
+<p>O serviço api (administração) utiliza a porta 8097 em loopback. O serviço remote (perfil Compose opcional) tem porta 8099 em loopback, modo LAB_MODE=remote fixo, token dedicado e login PostgreSQL ccm_remote. O hostname de avaliação ccm-lab.vohuprojects.com deve encaminhar exclusivamente para 8099. O hostname administrativo separado ccm-lab-admin.vohuprojects.com pode encaminhar para 8097 somente com Cloudflare Access restrito ao responsável, MFA e tokens locais fortes e distintos; se não estiver protegido, mantenha-o apenas local. A publicação pressupõe Cloudflare Access em cada hostname, autorização por e-mail e HTTPS. Não expor PostgreSQL, Ollama ou worker.</p>
 <p>O operador local mantém as funcionalidades antigas, incluindo rotas síncronas /knowledge/ask e /agent/ask usadas nos testes anteriores. A interface local e remota usa as novas rotas de tarefas. As rotas síncronas são negadas na API remota. Não executar chamadas síncronas/CLI concorrentes com o worker se a máquina tiver poucos recursos.</p>
 <h3>Segurança e limitações</h3>
 <ul>
@@ -371,13 +371,54 @@ docker compose --profile remote exec -T remote python tests/acceptance_fase72b.p
 docker compose --profile remote exec -T remote python tests/probe_async.py --kind agent
 Invoke-RestMethod http://127.0.0.1:8099/health</code></pre>
 <p>O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. O botão de tokens locais e controles de edição estão ocultos.</p>
-<p>Após validar, altere exclusivamente a regra do CCM Lab no config.yml do túnel:</p>
+<p>Após validar, configure as regras específicas do CCM Lab no config.yml do túnel (admin opcional e protegido):</p>
 <pre><code>  - hostname: ccm-lab.vohuprojects.com
-    service: http://127.0.0.1:8099</code></pre>
+    service: http://127.0.0.1:8099
+  - hostname: ccm-lab-admin.vohuprojects.com
+    service: http://127.0.0.1:8097</code></pre>
 <p>Valide ingress e reinicie o serviço cloudflared conforme instalação atual. A regra final http_status:404 permanece por último; as demais regras e DNS não mudam. Reiniciar o túnel poderá interromper brevemente os outros sites.</p>
-<p>Verifique em janela privada que o Access bloqueia /, /docs, /health e /api/v1/invoices sem sessão. Autentique-se, confira mode=remote em /health, introduza o token remoto e teste uma consulta RAG e uma do agente. Não convide avaliadores antes dessa validação. Caso precise retirar a demo, pare o serviço remote e mantenha Access; nunca volte a expor a porta 8097.</p>
+<p>Verifique em janela privada que o Access bloqueia /, /docs, /evaluation, /health e /api/v1/invoices sem sessão em ambos os hostnames. Confirme que uma identidade de avaliador não acede ao hostname administrativo. Autentique-se, confira mode=remote em /health, introduza o token remoto e teste uma consulta RAG e uma do agente. Não convide avaliadores antes dessa validação. Caso precise retirar a demo, pare o serviço remote e mantenha Access; não encaminhe avaliadores para a porta 8097. Para retirar também o acesso administrativo externo, remova ou desative a regra correspondente.</p>
 <pre><code>docker compose --profile remote stop remote</code></pre>
 <h3>Inspeção administrativa e diagnóstico</h3>
 <pre><code>docker compose logs --tail=80 worker
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -c &quot;SELECT id,kind,status,created_at,started_at,finished_at,error_code FROM ai_job ORDER BY created_at DESC LIMIT 20;&quot;</code></pre>
-<p>O intervalo started_at - created_at mede espera na fila, finished_at - started_at mede processamento. A avaliação sistemática da qualidade e desempenho é uma fase posterior. Não envie outputs que contenham segredos. Se o worker falhar, examine os logs e reinicie; não remova volumes e não execute UPDATE manual nos jobs.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>
+<p>O intervalo started_at - created_at mede espera na fila, finished_at - started_at mede processamento. A avaliação de recuperação e respostas é descrita na secção 09; os tempos apresentados nela não incluem a fila. Não envie outputs que contenham segredos. Se o worker falhar, examine os logs e reinicie; não remova volumes e não execute UPDATE manual nos jobs.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="09-avaliacao"><h2>Avaliação da IA</h2>
+<h3>Objetivo e desenho</h3>
+<p>A avaliação mede a recuperação documental e a resposta dos componentes já existentes. Não cria um segundo agente, não modifica as instruções do modelo durante os testes e não executa operações de negócio. O conjunto de referência está em evaluation/cases.json, com resultados esperados definidos antes da execução, exclusivamente a partir dos manuais fictícios e da fatura de demonstração preparada nas fases anteriores.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Casos</th><th scope="col">Objetivo</th></tr></thead><tbody>
+<tr><td>R01–R02</td><td>Mesma pergunta, versões temporais diferentes (2026 e 2027).</td></tr>
+<tr><td>R03–R04</td><td>Recuperar a secção correta em MCDT e CRD.</td></tr>
+<tr><td>R05–R06</td><td>Recuperar a regra de anomalias ou de contestação.</td></tr>
+<tr><td>R07</td><td>Recuperar as duas fontes conflitantes, em perfil analyst local.</td></tr>
+<tr><td>G01</td><td>Pergunta externa à documentação; abstenção esperada.</td></tr>
+<tr><td>G02</td><td>Perfil público a tentar aceder ao âmbito de teste; negação esperada.</td></tr>
+<tr><td>A01</td><td>Explicar a diferença de uma fatura existente com duas ferramentas de leitura e valores determinísticos.</td></tr>
+</tbody></table></div>
+<p>São sete casos de recuperação e seis de execução integrada (R01, R02, R07, G01, G02 e A01). As referências usam documento, versão e secção, não IDs de chunks dependentes da instalação. O benchmark de recuperação usa K=3; a geração usa o pipeline existente, com o K padrão do RAG de 5. O conjunto é pequeno e foi escolhido para demonstrar funcionalidades, não é uma amostra estatística independente.</p>
+<h3>Métricas</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Métrica</th><th scope="col">Interpretação</th></tr></thead><tbody>
+<tr><td>Precision@3</td><td>Número de referências relevantes distintas nas primeiras três posições dividido por três. Posições vazias e duplicadas não pontuam.</td></tr>
+<tr><td>Recall@3</td><td>Número de referências relevantes distintas recuperadas dividido pelo número de referências esperadas.</td></tr>
+<tr><td>MRR@3</td><td>Média do inverso da posição do primeiro relevante, zero quando nenhum é encontrado.</td></tr>
+<tr><td>Aderência automática</td><td>Casos que satisfazem todos os critérios aplicáveis / casos executados.</td></tr>
+<tr><td>Estado esperado</td><td>Estado retornado igual ao previsto / casos executados.</td></tr>
+<tr><td>Abstenção</td><td>Ausência de resposta indevida, de citações e de erro de validação disfarçado como abstenção / casos sem evidência.</td></tr>
+<tr><td>Correspondência de referências</td><td>Citações devolvidas e ligadas às referências esperadas / citações devolvidas; N/A se nenhuma.</td></tr>
+<tr><td>Cobertura de referências</td><td>Casos grounded/conflict em que todas as referências esperadas e apenas estas foram citadas / casos grounded/conflict esperados.</td></tr>
+<tr><td>Tool Calling</td><td>Chamadas exatas às ferramentas autorizadas com a fatura esperada / casos de agente.</td></tr>
+<tr><td>Valores determinísticos</td><td>Totais em cêntimos conferidos com os valores esperados / casos de agente.</td></tr>
+<tr><td>Latência</td><td>Tempo de execução local por caso e média; exclui a espera na fila e rede pública.</td></tr>
+</tbody></table></div>
+<p>A verificação de citações usa a validação já feita pelo RAG/agente, seguida da comparação com a referência de teste. A resposta RAG também é verificada quanto aos números esperados. Estas medidas <strong>não provam a sustentação semântica integral (groundedness)</strong>. A revisão humana continua necessária para avaliar fidelidade, clareza, omissões e correção do sentido; o teste não usa outro LLM como juiz. Um erro de execução contabiliza falha nos critérios do caso. As métricas de retrieval são médias por caso; casos sem referência esperada não entram nesses cálculos. A latência do embedder não inclui a inicialização do modelo; a busca semântica inclui a codificação da pergunta.</p>
+<h3>Executar</h3>
+<p>Na instalação previamente preparada, execute os comandos localmente na raiz do projeto. Antes da avaliação, aguarde a conclusão dos jobs e suspenda novas solicitações de IA; a execução direta usa o mesmo Ollama que o worker.</p>
+<pre><code>docker compose exec -T api python tests/test_evaluation.py
+docker compose exec -T api python evaluate.py --stage retrieval
+docker compose exec -T api python evaluate.py --stage live
+docker compose exec -T api python tests/acceptance_fase8.py
+docker compose --profile remote exec -T remote python tests/acceptance_fase8.py</code></pre>
+<p>A etapa live pode levar vários minutos em CPU. RAG e agente usam os modelos reais e as regras existentes. O teste não recria faturas nem chama endpoints de escrita. A fixture INV-DEMO-TEST-FAR27 deve existir, conforme o setup original. Os casos de conflito usam apenas o corpus sintético de teste; a página não publica perguntas, fontes, textos, respostas, argumentos das ferramentas ou dados das faturas.</p>
+<h3>Visualização</h3>
+<p>Abra /evaluation na interface local ou remota. Os relatórios JSON são gerados no host em evaluation/reports e substituídos atomicamente ao final de cada etapa. A API remote recebe apenas acesso de leitura a essa pasta. Não existe endpoint de execução da avaliação. Um relatório ausente indica ainda não executado. O SHA-256 identifica a versão exata do conjunto e o horário identifica a última execução concluída de cada etapa. Se o corpus, modelo, instruções ou dataset mudar, volte a executar ambos; o resultado anterior não é uma garantia sobre a versão atual.</p>
+<p>Os relatórios ficam fora do Git por padrão para evitar misturar resultados locais e código. Para apresentar evidências, reveja os JSON e exporte apenas os agregados pretendidos na documentação ou no material de entrevista. A página só é acessível remotamente sob a proteção do Cloudflare Access, tal como a documentação.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>
