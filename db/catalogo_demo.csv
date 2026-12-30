@@ -1,0 +1,7 @@
+area,nome,unidade,codigo,teto_centimos_v1
+FAR,Farmácias,medicamento,DEMO-MED-01,1200
+MCDT,Diagnóstico e terapêutica,exame,DEMO-EXA-01,2500
+CRD,Cuidados respiratórios domiciliários,dia de suporte,DEMO-CRD-01,800
+TER,Tratamentos termais,sessão,DEMO-TER-01,1500
+DIA,Cuidados de diálise,sessão,DEMO-DIA-01,5000
+CCI,Cuidados continuados integrados,diária,DEMO-CCI-01,3500

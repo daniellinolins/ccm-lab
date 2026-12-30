@@ -1,0 +1,68 @@
+[
+  {
+    "id": "HIST-FAR",
+    "title": "Manual de Relacionamento — Farmácias",
+    "area": "FAR",
+    "version": "1.26",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual de Relacionamento de Farmácias v1.26.pdf"
+  },
+  {
+    "id": "HIST-MCDT",
+    "title": "Manual de Relacionamento — MCDT",
+    "area": "MCDT",
+    "version": "1.22",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual de Relacionamento de MCDT v1.22.pdf"
+  },
+  {
+    "id": "HIST-CRD",
+    "title": "Manual de Relacionamento — Cuidados respiratórios domiciliários",
+    "area": "CRD",
+    "version": "1.10",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual de Relacionamento CRD v1.10.pdf"
+  },
+  {
+    "id": "HIST-TER",
+    "title": "Manual de Relacionamento — Termas",
+    "area": "TER",
+    "version": "1.2",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual de Relacionamento Termas_v 1.2.pdf"
+  },
+  {
+    "id": "HIST-DIA",
+    "title": "Manual de Relacionamento — Cuidados de diálise",
+    "area": "DIA",
+    "version": "1",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual_de_Relacionamento_Cuidados_de_Diálise_v1.pdf"
+  },
+  {
+    "id": "HIST-CCI",
+    "title": "Manual de Relacionamento — Cuidados continuados",
+    "area": "CCI",
+    "version": "1.6",
+    "valid_from": null,
+    "valid_to": null,
+    "access": "analyst",
+    "type": "historical",
+    "path": "docs/original/Manual_de_Relacionamento_de_Cuidados_Continuados_v1.6.pdf"
+  }
+]

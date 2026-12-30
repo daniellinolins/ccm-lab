@@ -1,0 +1,18 @@
+{
+  "id": "INV-DEMO-1",
+  "provider_id": "DEMO-FAR-01",
+  "area_code": "FAR",
+  "cycle_id": "2027-01",
+  "channel": "api",
+  "lines": [
+    {
+      "id": "L1",
+      "service_code": "DEMO-MED-01",
+      "service_date": "2027-01-12",
+      "authorisation_ref": "AUTH-DEMO-1",
+      "support_ref": "DOC-DEMO-1",
+      "quantity": 2,
+      "claimed_unit_cents": 1600
+    }
+  ]
+}

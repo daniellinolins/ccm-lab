@@ -1,0 +1,123 @@
+[
+  {
+    "id": "LAB-FAR",
+    "title": "Manual de demonstração — Farmácias",
+    "area": "FAR",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-FAR_1.0.md"
+  },
+  {
+    "id": "LAB-FAR",
+    "title": "Manual de demonstração — Farmácias",
+    "area": "FAR",
+    "version": "2.0",
+    "valid_from": "2027-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-FAR_2.0.md"
+  },
+  {
+    "id": "LAB-MCDT",
+    "title": "Manual de demonstração — Diagnóstico e terapêutica",
+    "area": "MCDT",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-MCDT_1.0.md"
+  },
+  {
+    "id": "LAB-CRD",
+    "title": "Manual de demonstração — Cuidados respiratórios domiciliários",
+    "area": "CRD",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-CRD_1.0.md"
+  },
+  {
+    "id": "LAB-TER",
+    "title": "Manual de demonstração — Tratamentos termais",
+    "area": "TER",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-TER_1.0.md"
+  },
+  {
+    "id": "LAB-DIA",
+    "title": "Manual de demonstração — Cuidados de diálise",
+    "area": "DIA",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-DIA_1.0.md"
+  },
+  {
+    "id": "LAB-CCI",
+    "title": "Manual de demonstração — Cuidados continuados integrados",
+    "area": "CCI",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-CCI_1.0.md"
+  },
+  {
+    "id": "LAB-CICLO",
+    "title": "Procedimento comum de ciclo",
+    "area": "ALL",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "public_demo",
+    "type": "synthetic",
+    "path": "docs/LAB-CICLO_1.0.md"
+  },
+  {
+    "id": "LAB-REV",
+    "title": "Procedimento de revisão — uso interno simulado",
+    "area": "ALL",
+    "version": "1.0",
+    "valid_from": "2026-01-01",
+    "valid_to": null,
+    "access": "analyst",
+    "type": "synthetic",
+    "path": "docs/LAB-REV_1.0.md"
+  },
+  {
+    "id": "LAB-CONFLITO-A",
+    "title": "Cenário de teste conflitante A",
+    "area": "TEST",
+    "version": "1.0",
+    "valid_from": "2027-01-01",
+    "valid_to": null,
+    "access": "analyst",
+    "type": "synthetic",
+    "path": "docs/LAB-CONFLITO-A_1.0.md"
+  },
+  {
+    "id": "LAB-CONFLITO-B",
+    "title": "Cenário de teste conflitante B",
+    "area": "TEST",
+    "version": "1.0",
+    "valid_from": "2027-01-01",
+    "valid_to": null,
+    "access": "analyst",
+    "type": "synthetic",
+    "path": "docs/LAB-CONFLITO-B_1.0.md"
+  }
+]

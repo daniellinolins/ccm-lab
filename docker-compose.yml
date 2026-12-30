@@ -1,0 +1,72 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ccm_lab
+      POSTGRES_USER: ccm_lab
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copie .env.example para .env}
+    volumes:
+      - ccm_data:/var/lib/postgresql/data
+      - ./db/00-extension.sql:/docker-entrypoint-initdb.d/00-extension.sql:ro
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./db/catalogo_demo.csv:/seed/catalogo_demo.csv:ro
+      - ./db/migrations:/migrations:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -h 127.0.0.1 -U ccm_lab -d ccm_lab &&
+          PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1 -U ccm_lab -d ccm_lab
+          -tAc 'SELECT count(*) FROM area' | grep -q '^6$'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+  api:
+    build: ./api
+    environment:
+      DB_HOST: db
+      DB_NAME: ccm_lab
+      DB_USER: ccm_lab
+      DB_PASSWORD: ${DB_PASSWORD:?Copie .env.example para .env}
+      LAB_API_TOKEN: ${LAB_API_TOKEN:?Copie .env.example para .env}
+      LAB_OPERATOR_TOKEN: ${LAB_OPERATOR_TOKEN:-ccm-lab-operator-demo}
+      LAB_APPROVER_TOKEN: ${LAB_APPROVER_TOKEN:-ccm-lab-approver-demo}
+      PYTHONUNBUFFERED: "1"
+      HF_HOME: /model-cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      EMBEDDING_THREADS: "2"
+      OLLAMA_URL: http://llm:11434
+      LLM_MODEL: qwen3:4b-instruct
+      LLM_TIMEOUT: "600"
+      LLM_NUM_PREDICT: "512"
+      LLM_NUM_CTX: "6144"
+      LLM_KEEP_ALIVE: "5m"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8097}:8000"
+    volumes:
+      - ./tests:/app/tests:ro
+      - ./docs:/app/docs:ro
+      - model_cache:/model-cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  llm:
+    image: ollama/ollama:0.40.26
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - llm_cache:/root/.ollama
+volumes:
+  ccm_data:
+  model_cache:
+  llm_cache:
