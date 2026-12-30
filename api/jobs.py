@@ -1,6 +1,7 @@
 """Bounded persistent demo queue. No business mutations, no automatic retries."""
 from datetime import datetime
 import os
+import re
 import uuid
 
 ACTIVE_LIMIT = 3
@@ -27,7 +28,7 @@ def validate(kind, body):
         from rag import validate_request
         if "role" in body:
             raise JobError("client_cannot_set_role", 403)
-        if set(body) - {"question","scope","source","as_of","top_k","include_common"}:
+        if set(body) - {"question","scope","source","as_of","top_k","include_common","document_id"}:
             raise JobError("invalid_fields")
         if type(body.get("include_common", False)) is not bool:
             raise JobError("invalid_request")
@@ -38,8 +39,13 @@ def validate(kind, body):
             raise JobError("invalid_request") from None
         if not allowed:
             raise JobError("access_denied",403)
-        return {"question":body["question"].strip(),"scope":body["scope"],"source":"synthetic",
+        result={"question":body["question"].strip(),"scope":body["scope"],"source":"synthetic",
                 "as_of":body["as_of"],"top_k":body.get("top_k",5),"include_common":body.get("include_common",False)}
+        if "document_id" in body:
+            doc=body["document_id"]
+            if not isinstance(doc,str) or not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{0,79}",doc): raise JobError("invalid_document_id")
+            result["document_id"]=doc
+        return result
     if kind == "agent":
         from conference import identifier, BusinessError
         if set(body) != {"invoice_id","question"}:

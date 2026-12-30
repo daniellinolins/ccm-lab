@@ -17,4 +17,9 @@ GRANT SELECT ON area,provider,provider_area,cycle,service_catalog,authorisation,
     payment_guide,guide_result,dispute,audit_event TO ccm_remote;
 -- Queue admission and polling only. Worker (owner) claims, completes and cleans up.
 GRANT SELECT,INSERT ON ai_job TO ccm_remote;
+DO $$ BEGIN
+ IF to_regclass('public.library_public_inventory') IS NOT NULL THEN
+   GRANT SELECT ON library_public_inventory,library_public_chunks TO ccm_remote;
+ END IF;
+END $$;
 COMMIT;

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <script defer src="/static/app.js"></script>
   <script defer src="/static/master-ui.js"></script>
+  <script defer src="/static/library-ui.js"></script>
 </head>
 <body id="remoteMode" class="remote-mode">
   <header class="topbar">
@@ -27,6 +28,9 @@
           <button class="nav active" data-tab="conference" aria-current="page"><span class="navglyph">▤</span> Conferência</button>
           <button class="nav" data-tab="catalog"><span class="navglyph">☷</span> Faturas e filtros</button>
           <button class="nav" data-tab="workflow"><span class="navglyph">✓</span> Contestações e guias</button>
+        </details>
+        <details class="nav-group" open><summary>Base de conhecimento</summary>
+          <button class="nav" data-tab="library" id="libraryNav"><span class="navglyph">▧</span> Biblioteca documental</button>
         </details>
         <details class="nav-group" open><summary>Inteligência artificial</summary>
           <button class="nav" data-tab="knowledge"><span class="navglyph">⌕</span> Conhecimento RAG</button>
@@ -111,11 +115,44 @@
         </section>
       </section>
 
+      <section id="library" class="view" hidden>
+        <div class="pagehead"><div><h1>Biblioteca documental</h1><p>Versões, vigência, processamento e referências autorizadas.</p></div><span class="pill neutral">Conhecimento</span></div>
+        <section class="panel">
+          <div class="toolbar"><div class="toolbar-field long"><label for="libraryQ">Documento ou título</label><input id="libraryQ" maxlength="120"></div>
+            <div class="toolbar-field"><label for="libraryArea">Área</label><select id="libraryArea"><option value="">Todas</option><option>FAR</option><option>MCDT</option><option>CRD</option><option>TER</option><option>DIA</option><option>CCI</option><option>ALL</option></select></div>
+            <button id="librarySearch">Pesquisar</button><button id="libraryNew" class="secondary local-only">Novo documento</button></div>
+          <div id="libraryList" class="empty compact" aria-live="polite">Introduza o token e clique Pesquisar.</div>
+          <div class="actions catalog-pages"><button id="libraryPrev" class="secondary" disabled>Anterior</button><span id="libraryPage">Página 1</span><button id="libraryNext" class="secondary" disabled>Seguinte</button></div>
+        </section>
+        <section id="libraryForm" class="panel local-only" hidden>
+          <h2>Carregar documento fictício</h2><p>MD, TXT ou PDF textual (até 512 KiB, 25 páginas e 60 fragmentos). Não carregue dados reais, pessoais ou documentos oficiais. A publicação torna o conteúdo disponível aos avaliadores autorizados.</p>
+          <div class="master-fields">
+            <div><label for="docId">ID (LAB-UP-…)</label><input id="docId" maxlength="80"></div>
+            <div><label for="docTitle">Título</label><input id="docTitle" maxlength="120"></div>
+            <div><label for="docArea">Área</label><select id="docArea"><option>ALL</option><option>FAR</option><option>MCDT</option><option>CRD</option><option>TER</option><option>DIA</option><option>CCI</option></select></div>
+            <div><label for="docVersion">Versão</label><input id="docVersion" value="1.0" maxlength="11"></div>
+            <div><label for="docFrom">Vigente desde</label><input id="docFrom" type="date"></div>
+            <div><label for="docTo">Vigente até (opcional)</label><input id="docTo" type="date"></div>
+          </div>
+          <label for="docFile">Arquivo</label><input id="docFile" type="file" accept=".md,.txt,.pdf">
+          <p>Ou edite o modelo Markdown abaixo. Se selecionar um arquivo, este prevalece.</p>
+          <button id="docTemplate" class="secondary">Preencher modelo Markdown</button>
+          <label for="docText">Conteúdo Markdown</label><textarea id="docText" rows="9" maxlength="65000"></textarea>
+          <label class="check"><input id="docConfirm" type="checkbox"> Confirmo que o conteúdo é fictício e autorizado para publicação no laboratório.</label>
+          <div class="actions"><button id="docUpload">Carregar rascunho</button><button id="docCancel" class="secondary">Cancelar</button></div>
+        </section>
+        <section id="libraryDetail" class="panel" hidden>
+          <h2 id="libraryDetailTitle">Versão</h2><div id="libraryDetailData"></div>
+          <div class="actions" id="libraryActions"></div>
+          <h3>Fragmentos de conhecimento</h3><div id="libraryChunks" class="empty compact"></div>
+          <div class="actions catalog-pages"><button id="chunkPrev" class="secondary" disabled>Anterior</button><span id="chunkPage">Página 1</span><button id="chunkNext" class="secondary" disabled>Seguinte</button></div>
+        </section>
+      </section>
       <section id="knowledge" class="view" hidden>
         <div class="pagehead"><div><h1>Conhecimento RAG</h1><p>Pesquisa semântica com fonte, área e vigência documental.</p></div><span class="pill neutral">Perfil público</span></div>
         <section class="panel input-panel">
           <div class="two"><div><label for="scope">Área</label><select id="scope"><option value="FAR">FAR — Farmácias</option><option value="MCDT">MCDT</option><option value="CRD">CRD</option><option value="TER">Termas</option><option value="DIA">Diálise</option><option value="CCI">Cuidados continuados</option><option value="ALL">Procedimentos comuns</option></select></div><div><label for="asOf">Data de vigência</label><input id="asOf" type="date" value="2027-01-12"></div></div>
-          <label for="ragQuestion">Pergunta</label><textarea id="ragQuestion" rows="3" maxlength="500">Qual o teto fictício do medicamento?</textarea>
+          <label for="ragDocument">Documento específico (opcional)</label><input id="ragDocument" maxlength="80" placeholder="ID do documento; vazio consulta toda a área"><label for="ragQuestion">Pergunta</label><textarea id="ragQuestion" rows="3" maxlength="500">Qual o teto fictício do medicamento?</textarea>
           <div class="actions"><button id="askRag">Consultar documentação</button><button id="rag2026" class="secondary">Versão 2026</button><button id="rag2027" class="secondary">Versão 2027</button></div>
         </section>
         <div id="ragOutput" class="empty">A resposta incluirá o estado, as citações verificadas e o modelo utilizado.</div>

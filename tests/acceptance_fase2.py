@@ -24,9 +24,9 @@ class IngestionTests(unittest.TestCase):
             return cur.fetchall()
 
     def test_inventory(self):
-        self.assertEqual(self.sql("SELECT source_type,count(*) FROM document GROUP BY source_type ORDER BY source_type"),
+        self.assertEqual(self.sql("SELECT source_type,count(*) FROM document WHERE id NOT LIKE 'LAB-UP-%%' GROUP BY source_type ORDER BY source_type"),
                          [("historical",6),("synthetic",10)])
-        self.assertEqual(self.sql("SELECT count(*) FROM document_version"), [(17,)])
+        self.assertEqual(self.sql("SELECT count(*) FROM document_version WHERE document_id NOT LIKE 'LAB-UP-%%'"), [(17,)])
 
     def test_all_versions_hash_and_metadata(self):
         for entry, path in self.manifest:
@@ -61,7 +61,7 @@ class IngestionTests(unittest.TestCase):
     def test_markdown_sections(self):
         self.assertEqual(self.sql("""
             SELECT count(*) FROM document_chunk c JOIN document_version dv ON dv.id=c.document_version_id
-            JOIN document d ON d.id=dv.document_id WHERE d.source_type='synthetic'
+            JOIN document d ON d.id=dv.document_id WHERE d.source_type='synthetic' AND d.id NOT LIKE 'LAB-UP-%%'
             AND (c.page IS NOT NULL OR c.section IS NULL)
         """), [(0,)])
         for version, cap in [("1.0", "1200"), ("2.0", "1400")]:
@@ -80,6 +80,7 @@ class IngestionTests(unittest.TestCase):
     def test_no_missing_or_duplicate_ordinals(self):
         self.assertEqual(self.sql("""
             SELECT dv.id FROM document_version dv LEFT JOIN document_chunk c ON c.document_version_id=dv.id
+            WHERE dv.publication_state IN ('published','processed','indexed')
             GROUP BY dv.id HAVING count(c.id)=0 OR min(c.ordinal)<>1
             OR max(c.ordinal)<>count(c.id) OR count(DISTINCT c.ordinal)<>count(c.id)
         """), [])

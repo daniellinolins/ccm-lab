@@ -22,6 +22,7 @@ Compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migratio
 Compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
 Compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
 Compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
+Compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/009_document_library.sql
 Write-Host '[5/7] Generate embeddings (downloads pinned E5 on first run)'
 Compose exec -T api python embeddings.py --index
 if (-not $SkipModelPull) {

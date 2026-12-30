@@ -47,3 +47,10 @@ Uma área pode ter muitos documentos. Um documento tem várias versões; cada ve
 - O armazenamento dos vetores no mesmo banco simplifica a consistência com os chunks.
 - ai_job (migração 007) é uma entidade independente, sem FK de negócio: PK UUID, tipo, perfil, estado, payload JSONB temporário, resultado JSONB, código de erro e timestamps. A fila não altera decisões financeiras.
 - Não existem tabelas de utilizadores, sessões ou pagamentos reais nesta versão.
+
+## Extensão documental 8.1C
+| Entidade | Relação |
+|---|---|
+| library_upload | PK/FK version_id, relação opcional 1:1 com document_version; filename, bytes originais, timestamps |
+| document_version | publication_state: uploaded, processed, indexed, published, rejected |
+As views library_inventory e library_public_inventory servem a UI; library_public_chunks restringe os fragmentos para o remoto. As versões instaladas originalmente são publicadas por defeito.

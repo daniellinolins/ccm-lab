@@ -28,7 +28,7 @@ def matches(supplied,token):
     return bool(token) and hmac.compare_digest(supplied.encode("utf-8"),f"Bearer {token}".encode("utf-8"))
 
 # Explicit endpoints, not Host or client headers, determine the remote permissions.
-REMOTE_READ = {"areas","services","provider","authorisation","invoice_index","master_list","master_detail",
+REMOTE_READ = {"areas","services","provider","authorisation","invoice_index","master_list","master_detail","library_list","library_detail","library_preview",
                "invoice_catalog","get_invoice_results","invoice_disputes","invoice_audit","read_dispute","preview_invoice_guide","job_status"}
 REMOTE_POST = {"submit_knowledge","submit_agent"}
 
@@ -66,7 +66,7 @@ def authenticate():
     operator_route = (path == "/api/v1/invoices" or path.startswith("/api/v1/invoices/")
                       or path == "/api/v1/cycles" or path.startswith("/api/v1/cycles/")
                       or request.endpoint in {"agent_ask","submit_agent"}
-                      or path.startswith("/api/v1/disputes/") or path.startswith("/api/v1/master/"))
+                      or path.startswith("/api/v1/disputes/") or path.startswith("/api/v1/master/") or path.startswith("/api/v1/library/") or path=="/api/v1/library")
     approver_route = (request.method == "POST" and
                       ((path.startswith("/api/v1/invoices/") and path.endswith("/guide/approve"))
                        or (path.startswith("/api/v1/disputes/") and path.endswith("/decision"))))
@@ -165,14 +165,14 @@ def knowledge_ask():
         return jsonify(error="invalid_json"), 400
     if "role" in body:
         return jsonify(status="denied", error="client_cannot_set_role"), 403
-    permitted = {"question", "scope", "source", "as_of", "top_k", "include_common"}
+    permitted = {"question", "scope", "source", "as_of", "top_k", "include_common", "document_id"}
     if set(body) - permitted:
         return jsonify(error="invalid_fields"), 400
     try:
         result = run(body.get("question"), body.get("scope"),
                      source=body.get("source","synthetic"), role="public_demo",
                      as_of=body.get("as_of"), top_k=body.get("top_k",5),
-                     include_common=body.get("include_common",False))
+                     include_common=body.get("include_common",False), document_id=body.get("document_id"))
     except ValueError:
         return jsonify(error="invalid_request"), 400
     except ProviderUnavailable as exc:
@@ -308,6 +308,33 @@ def ui_security_headers(response):
         response.headers["Cache-Control"] = "no-store"
     return response
 
+
+@app.get("/api/v1/library")
+def library_list():
+    from library_docs import inventory
+    return jsonify(inventory(request.args,query,MODE=="remote"))
+
+@app.get("/api/v1/library/<version_id>")
+def library_detail(version_id):
+    from library_docs import detail
+    return jsonify(detail(version_id,query,MODE=="remote"))
+
+@app.get("/api/v1/library/<version_id>/chunks")
+def library_preview(version_id):
+    from library_docs import preview
+    return jsonify(preview(version_id,request.args,query,MODE=="remote"))
+
+@app.post("/api/v1/library")
+def library_upload():
+    from library_docs import create
+    # Only this authenticated local route may accept the bounded Base64 payload.
+    request.max_content_length=750000
+    return jsonify(create(request.get_json(silent=True))),201
+
+@app.post("/api/v1/library/<version_id>/<action>")
+def library_action(version_id,action):
+    from library_docs import transition
+    return jsonify(transition(version_id,action,request.get_json(silent=True)))
 
 @app.get("/api/v1/master/<entity>")
 def master_list(entity):

@@ -123,3 +123,6 @@ Não existe exclusão física. As alterações são auditadas na mesma transaç�
 
 ## Referência da API
 Abra Qualidade e projeto > Referência da API. O explorador local usa a especificação OpenAPI 3.0.3 em /openapi.json e permite selecionar método/rota, preencher parâmetros, corpo JSON e token, e visualizar resposta HTTP. A execução de escrita exige confirmação explícita, além das permissões no servidor. No modo remoto a interface só oferece operações autorizadas (consulta e envio de tarefas de IA). A especificação pode ser importada em Swagger UI/Postman; não incluímos a biblioteca Swagger UI nem dependências externas. Os contratos de resposta de fluxos antigos são apresentados de forma resumida; os de dados mestres têm schemas explícitos.
+
+## Biblioteca documental (Fase 8.1C)
+No ambiente local, use o token operador para listar documentos e criar versões fictícias. Carregue um texto ou ficheiro Markdown, TXT ou PDF textual autorizado; processe, gere embeddings e publique. Consulte os fragmentos e use Consultar no RAG para selecionar o documento e a data de vigência. A nova versão fecha automaticamente a vigência anterior aberta. O remoto só lista versões sintéticas publicadas e permite consultas, nunca upload. Sem exclusão de documentos. Consulte README_FASE8_1C.md para o exercício Aurora.

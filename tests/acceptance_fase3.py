@@ -26,9 +26,9 @@ class RetrievalTests(unittest.TestCase):
             return c.fetchall()
 
     def test_complete_index_and_dims(self):
-        self.assertEqual(self.sql("SELECT count(*),min(vector_dims(embedding)),max(vector_dims(embedding)) FROM chunk_embedding WHERE model_id=%s",(MODEL_ID,)),[(860,DIM,DIM)])
-        self.assertEqual(self.sql("""SELECT count(*) FROM document_chunk c LEFT JOIN chunk_embedding e
-            ON e.chunk_id=c.id AND e.model_id=%s WHERE e.chunk_id IS NULL""",(MODEL_ID,)),[(0,)])
+        self.assertEqual(self.sql("SELECT count(*),min(vector_dims(embedding)),max(vector_dims(embedding)) FROM chunk_embedding e JOIN document_chunk c ON c.id=e.chunk_id JOIN document_version v ON v.id=c.document_version_id WHERE model_id=%s AND v.document_id NOT LIKE 'LAB-UP-%%'",(MODEL_ID,)),[(860,DIM,DIM)])
+        self.assertEqual(self.sql("""SELECT count(*) FROM document_chunk c JOIN document_version v ON v.id=c.document_version_id LEFT JOIN chunk_embedding e
+            ON e.chunk_id=c.id AND e.model_id=%s WHERE e.chunk_id IS NULL AND v.publication_state='published'""",(MODEL_ID,)),[(0,)])
 
     def test_content_hash(self):
         rows=self.sql("""SELECT c.content,e.content_sha256 FROM document_chunk c
@@ -43,17 +43,17 @@ class RetrievalTests(unittest.TestCase):
 
     def test_temporal_and_area_filters(self):
         for day,version in [("2026-12-10","1.0"),("2027-01-12","2.0")]:
-            rows=vector_search(self.conn,self.vector,"FAR","synthetic","public_demo",day,5)
+            rows=vector_search(self.conn,self.vector,"FAR","synthetic","public_demo",day,5,document_id="LAB-FAR")
             self.assertEqual(len(rows),5)
             self.assertTrue(all(r["document_id"]=="LAB-FAR" and r["version"]==version and r["area"]=="FAR" for r in rows))
             self.assertEqual([r["score"] for r in rows],sorted([r["score"] for r in rows],reverse=True))
 
     def test_keyword_version_and_section(self):
-        rows=keyword_search(self.conn,"1400","FAR","synthetic","public_demo","2027-01-12",5)
+        rows=keyword_search(self.conn,"1400","FAR","synthetic","public_demo","2027-01-12",5,document_id="LAB-FAR")
         self.assertTrue(rows)
         self.assertTrue(all(r["version"]=="2.0" for r in rows))
         self.assertTrue(any("1400" in r["content"] and r["section"].startswith("§2") for r in rows))
-        self.assertFalse(keyword_search(self.conn,"1400","FAR","synthetic","public_demo","2026-12-10",5))
+        self.assertFalse(keyword_search(self.conn,"1400","FAR","synthetic","public_demo","2026-12-10",5,document_id="LAB-FAR"))
 
     def test_profile_filter(self):
         public=vector_search(self.conn,self.vector,"ALL","synthetic","public_demo","2027-01-12",20)
@@ -73,7 +73,7 @@ class RetrievalTests(unittest.TestCase):
         cid,vec=self.sql("""SELECT e.chunk_id,e.embedding::text FROM chunk_embedding e
             JOIN document_chunk c ON c.id=e.chunk_id JOIN document_version v ON v.id=c.document_version_id
             WHERE e.model_id=%s AND v.document_id='LAB-FAR' AND v.version='2.0' ORDER BY e.chunk_id LIMIT 1""",(MODEL_ID,))[0]
-        rows=vector_search(self.conn,np.array(json.loads(vec)),"FAR","synthetic","public_demo","2027-01-12",5)
+        rows=vector_search(self.conn,np.array(json.loads(vec)),"FAR","synthetic","public_demo","2027-01-12",5,document_id="LAB-FAR")
         self.assertAlmostEqual(rows[0]["score"],1,places=5)
         self.assertIn(cid,{r["chunk_id"] for r in rows if abs(r["score"]-1)<1e-5})
 

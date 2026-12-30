@@ -8,7 +8,7 @@ from embeddings import Embedder, MODEL_ID, connect, vector_literal
 SCOPES = {"FAR", "MCDT", "CRD", "TER", "DIA", "CCI", "ALL", "TEST"}
 
 
-def filters(scope, source, role, as_of, include_common=False):
+def filters(scope, source, role, as_of, include_common=False, document_id=None):
     """CLI profiles are simulations, not authenticated user identities."""
     if scope not in SCOPES or source not in {"synthetic", "historical"} or role not in {"public_demo", "analyst"}:
         raise ValueError("Invalid scope, source or role")
@@ -22,11 +22,17 @@ def filters(scope, source, role, as_of, include_common=False):
     if include_common and scope not in {"ALL","TEST"}:
         scopes.append("ALL")
     roles = ["public_demo","analyst"] if role == "analyst" else ["public_demo"]
-    sql = "d.source_type=%s AND d.scope_code=ANY(%s) AND v.access_role=ANY(%s)"
+    sql = "d.source_type=%s AND d.scope_code=ANY(%s) AND v.access_role=ANY(%s) AND v.publication_state='published'"
     params = [source,scopes,roles]
     if source == "synthetic":
         sql += " AND v.valid_from<=%s::date AND (v.valid_to IS NULL OR v.valid_to>=%s::date)"
         params.extend([as_of,as_of])
+    if document_id is not None:
+        import re
+        if not isinstance(document_id,str) or not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{0,79}",document_id):
+            raise ValueError("Invalid document ID")
+        sql += " AND d.id=%s"
+        params.append(document_id)
     return sql,params
 
 
@@ -36,8 +42,8 @@ JOIN = """ FROM document_chunk c JOIN document_version v ON v.id=c.document_vers
            JOIN document d ON d.id=v.document_id """
 
 
-def vector_search(conn, vector, scope, source, role, as_of, top_k=5, include_common=False):
-    where, params = filters(scope,source,role,as_of,include_common)
+def vector_search(conn, vector, scope, source, role, as_of, top_k=5, include_common=False, document_id=None):
+    where, params = filters(scope,source,role,as_of,include_common,document_id)
     if not 1 <= top_k <= 20:
         raise ValueError("top-k must be 1..20")
     from psycopg.rows import dict_row
@@ -49,8 +55,8 @@ def vector_search(conn, vector, scope, source, role, as_of, top_k=5, include_com
         return cur.fetchall()
 
 
-def keyword_search(conn, question, scope, source, role, as_of, top_k=5, include_common=False):
-    where,params = filters(scope,source,role,as_of,include_common)
+def keyword_search(conn, question, scope, source, role, as_of, top_k=5, include_common=False, document_id=None):
+    where,params = filters(scope,source,role,as_of,include_common,document_id)
     if not 1 <= top_k <= 20:
         raise ValueError("top-k must be 1..20")
     from psycopg.rows import dict_row
@@ -72,12 +78,13 @@ def main():
     parser.add_argument("--as-of")
     parser.add_argument("--top-k",type=int,default=5)
     parser.add_argument("--include-common",action="store_true")
+    parser.add_argument("--document-id")
     parser.add_argument("--mode",choices=["semantic","keyword","compare"],default="compare")
     args = parser.parse_args()
-    filters(args.scope,args.source,args.role,args.as_of,args.include_common)
+    filters(args.scope,args.source,args.role,args.as_of,args.include_common,args.document_id)
     if not args.query.strip() or not 1<=args.top_k<=20:
         raise ValueError("Empty query or invalid top-k")
-    common = [args.scope,args.source,args.role,args.as_of,args.top_k,args.include_common]
+    common = [args.scope,args.source,args.role,args.as_of,args.top_k,args.include_common,args.document_id]
     result = {"query":args.query,"model":MODEL_ID,"scope":args.scope,"source":args.source,
               "role":args.role,"as_of":args.as_of}
     with connect() as conn:

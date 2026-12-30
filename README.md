@@ -61,3 +61,6 @@ A interface agrupa as operações existentes num menu hierárquico e inclui o ca
 
 ## Fase 8.1B — Gestão de dados mestres
 Cadastros de áreas fixas, prestadores, serviços, autorizações e ciclos com autocomplete e API REST, auditoria, ativação/desativação onde aplicável. Migração 008 obrigatória para instalações existentes; consulte README_FASE8_1B.md. Explorador OpenAPI em /api-reference e contrato em /openapi.json, sem serviços externos. Nenhuma escrita de dados mestres é permitida em modo remote.
+
+## Fase 8.1C — Biblioteca documental
+Upload de fontes fictícias, processamento, embeddings, publicação, histórico de versões e RAG direcionado. Migração 009 obrigatória. Consulte [README_FASE8_1C.md](README_FASE8_1C.md).

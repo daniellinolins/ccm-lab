@@ -1,5 +1,5 @@
 """Generate OpenAPI 3.0.3 for actual routes. No external dependencies."""
-import json
+import json,base64
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 S={"type":"string"}; I={"type":"integer"}; B={"type":"boolean"}
@@ -18,7 +18,8 @@ schemas={
  "Cycle":obj({"id":MONTH,"status":en("open","review","closed")}),
  "CycleRead":obj({"id":MONTH,"status":en("open","review","closed"),"service_month":DATE}),
  "Invoice":obj({"id":S,"provider_id":S,"area_code":AREAS,"cycle_id":MONTH,"channel":en("api","portal","scan"),"lines":arr(obj({"id":S,"service_code":S,"service_date":DATE,"quantity":I,"claimed_unit_cents":I,"authorisation_ref":S,"support_ref":S},["id","service_code","service_date","quantity","claimed_unit_cents"]))}),
- "Knowledge":obj({"question":S,"scope":en("FAR","MCDT","CRD","TER","DIA","CCI","ALL"),"source":en("synthetic"),"as_of":DATE,"top_k":I,"include_common":B},["question","scope","as_of"]),
+ "Knowledge":obj({"question":S,"scope":en("FAR","MCDT","CRD","TER","DIA","CCI","ALL"),"source":en("synthetic"),"as_of":DATE,"top_k":I,"include_common":B,"document_id":S},["question","scope","as_of"]),
+ "LibraryUpload":obj({"document_id":S,"title":S,"area":en("FAR","MCDT","CRD","TER","DIA","CCI","ALL"),"version":S,"valid_from":DATE,"valid_to":dict(DATE,nullable=True),"filename":S,"content_base64":{"type":"string","format":"byte"},"confirm":B}),
  "Agent":obj({"invoice_id":S,"question":S}),
  "Dispute":obj({"id":S,"line_id":S,"reason":S}),
  "Decision":obj({"confirm":B,"decision":en("maintain_result","review_required"),"note":S}),
@@ -70,11 +71,18 @@ dp=p("dispute_id","DSP-DEMO-EXPLORER")
 add(prefix+"/disputes/{dispute_id}","get","Consultar contestação","operator",True,dp)
 add(prefix+"/disputes/{dispute_id}/review","post","Iniciar revisão","operator",params=dp)
 add(prefix+"/disputes/{dispute_id}/decision","post","Decisão humana","approver",params=dp,body=ref("Decision"),example={"confirm":True,"decision":"maintain_result","note":"Revisão fictícia"})
+library=prefix+"/library"
+lp=p("version_id","1")
+add(library,"get","Listar biblioteca documental","operator",True,[param("q"),param("area"),param("page",schema=I)])
+add(library,"post","Carregar documento fictício","operator",body=ref("LibraryUpload"),example={"document_id":"LAB-UP-EXPLORER","title":"Protocolo Aurora","area":"ALL","version":"1.0","valid_from":"2028-01-01","valid_to":None,"filename":"aurora.md","content_base64":base64.b64encode("DOCUMENTO FICTÍCIO\n\n## Regra experimental\nCódigo fictício AURORA-VERDE.".encode()).decode(),"confirm":True},success=("201",))
+add(library+"/{version_id}","get","Consultar versão","operator",True,lp)
+add(library+"/{version_id}/chunks","get","Visualizar fragmentos autorizados","operator",True,lp+[param("page",schema=I)])
+add(library+"/{version_id}/{action}","post","Processar, indexar, publicar ou rejeitar versão gerida","operator",params=lp+[param("action","path",en("process","index","publish","reject"),"process")],body=obj({"confirm":B}),example={"confirm":True})
 knowledge={"question":"Qual o teto fictício do medicamento?","scope":"FAR","as_of":"2027-01-12"}
 agent={"invoice_id":"INV-DEMO-TEST-FAR27","question":"Explique a regra aplicada."}
 for name,role,schema,example in [("knowledge","public","Knowledge",knowledge),("agent","operator","Agent",agent)]:
  add(prefix+"/jobs/"+name,"post","Enviar tarefa "+name,role,True,body=ref(schema),example=example,success=("202",))
  add(prefix+"/"+name+"/ask","post","Consulta síncrona "+name,role,body=ref(schema),example=example)
 add(prefix+"/jobs/{job_id}","get","Consultar tarefa (mesmo token da submissão)","job",True,p("job_id","UUID-da-tarefa"))
-spec={"openapi":"3.0.3","info":{"title":"CCM Lab API","version":"0.8.1b","description":"Laboratório fictício. Em remote, apenas operações x-remote=true e token de consulta."},"servers":[{"url":"/"}],"paths":paths,"components":{"securitySchemes":{"bearerAuth":{"type":"http","scheme":"bearer"}},"schemas":schemas}}
+spec={"openapi":"3.0.3","info":{"title":"CCM Lab API","version":"0.8.1c","description":"Laboratório fictício. Em remote, apenas operações x-remote=true e token de consulta."},"servers":[{"url":"/"}],"paths":paths,"components":{"securitySchemes":{"bearerAuth":{"type":"http","scheme":"bearer"}},"schemas":schemas}}
 (ROOT/"api/static/openapi.json").write_text(json.dumps(spec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

@@ -31,6 +31,8 @@ docker compose exec -T api python ingestion.py --ingest --profile synthetic
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/005_conference.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/009_document_library.sql
 docker compose exec -T api python embeddings.py --index
 docker compose exec -T llm ollama pull qwen3:4b-instruct
 docker compose up -d --build worker
@@ -75,3 +77,6 @@ docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /m
 docker compose --profile remote up -d --build api worker remote
 ```
 O script setup.ps1 já aplica a migração num clone novo. Não apague volumes. Se já publicou a API remota, o grant de SELECT nas tabelas existentes cobre as novas colunas; não são necessários privilégios de escrita adicionais.
+
+## Atualização — 8.1C
+Aplicar a migração 009_document_library.sql antes de reconstruir api, worker e remote. A migração preserva as fontes existentes e adiciona o estado de publicação. Consulte README_FASE8_1C.md para o cenário completo.

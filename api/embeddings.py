@@ -129,7 +129,9 @@ def build_index():
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT c.id,c.content,e.content_sha256 FROM document_chunk c
-                LEFT JOIN chunk_embedding e ON e.chunk_id=c.id AND e.model_id=%s ORDER BY c.id
+                JOIN document_version v ON v.id=c.document_version_id
+                LEFT JOIN chunk_embedding e ON e.chunk_id=c.id AND e.model_id=%s
+                WHERE v.publication_state='published' ORDER BY c.id
             """, (MODEL_ID,))
             rows = cur.fetchall()
     pending = [(cid,text,sha(text)) for cid,text,digest in rows if digest != sha(text)]
@@ -169,7 +171,9 @@ def status():
             cur.execute("""
                 SELECT count(c.id),count(e.chunk_id),coalesce(max(e.token_count),0),
                        count(*) FILTER (WHERE e.window_count>1)
-                FROM document_chunk c LEFT JOIN chunk_embedding e ON e.chunk_id=c.id AND e.model_id=%s
+                FROM document_chunk c JOIN document_version v ON v.id=c.document_version_id
+                LEFT JOIN chunk_embedding e ON e.chunk_id=c.id AND e.model_id=%s
+                WHERE v.publication_state='published'
             """,(MODEL_ID,))
             total,embedded,max_tokens,multiwindow = cur.fetchone()
     print(json.dumps({"model":MODEL_ID,"total_chunks":total,"embedded":embedded,

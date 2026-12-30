@@ -209,28 +209,31 @@ def validate_request(question,scope,source,role,as_of,top_k):
     return True
 
 
-def retrieve(question,scope,source,role,as_of,top_k,include_common):
+def retrieve(question,scope,source,role,as_of,top_k,include_common,document_id=None):
     from embeddings import Embedder,connect
     from retrieval import vector_search
     vector,_,_=Embedder().encode([question],kind="query")[0]
     with connect() as conn:
-        return vector_search(conn,vector,scope,source,role,as_of,top_k,include_common)
+        return vector_search(conn,vector,scope,source,role,as_of,top_k,include_common,document_id)
 
 
 def run(question,scope,source="synthetic",role="public_demo",as_of=None,top_k=5,
-        include_common=False,retriever=retrieve,generator=chat,info_provider=model_info):
+        include_common=False,retriever=retrieve,generator=chat,info_provider=model_info,document_id=None):
+    if document_id is not None and (not isinstance(document_id,str) or not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{0,79}",document_id)):
+        raise ValueError("Invalid document ID")
     if type(include_common) is not bool:
         raise ValueError("include_common must be boolean")
     allowed=validate_request(question,scope,source,role,as_of,top_k)
     meta={"scope":scope,"source_type":source,"role":role,"as_of":as_of,
           "prompt_version":PROMPT_VERSION,"requires_human_review":True}
+    if document_id: meta["document_id"]=document_id
     def finish(result,reason,rows=(),model=None):
         return result | meta | {"reason":reason,"model":model,
             "retrieved":[{"chunk_id":r["chunk_id"],"document_id":r["document_id"],
                           "version":r["version"],"score":r["score"]} for r in rows]}
     if not allowed:
         return finish({"status":"denied","answer":"A fonte solicitada não está autorizada para este perfil.","citations":[]},"access_denied")
-    rows=retriever(question,scope,source,role,as_of,top_k,include_common)
+    rows=retriever(question,scope,source,role,as_of,top_k,include_common,document_id) if document_id else retriever(question,scope,source,role,as_of,top_k,include_common)
     if not rows:
         return finish({"status":"insufficient","answer":"Não foram encontrados fragmentos autorizados.","citations":[]},"no_retrieval")
     selected=context_rows(rows)
@@ -263,8 +266,9 @@ def main():
     parser.add_argument("--as-of")
     parser.add_argument("--top-k",type=int,default=5)
     parser.add_argument("--include-common",action="store_true")
+    parser.add_argument("--document-id")
     args=parser.parse_args()
-    result=probe() if args.probe else run(args.query,args.scope,args.source,args.role,args.as_of,args.top_k,args.include_common)
+    result=probe() if args.probe else run(args.query,args.scope,args.source,args.role,args.as_of,args.top_k,args.include_common,document_id=args.document_id)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 

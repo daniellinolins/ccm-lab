@@ -79,3 +79,6 @@ docker compose ps
 ```
 
 Isso pode recriar o container DB, preservando o volume; não use down -v. Não envie dumps, dados históricos, senhas ou tokens no repositório.
+
+## Biblioteca documental
+Consultar sem escrever: SELECT document_id, version, state, valid_from, valid_to, chunks, embeddings FROM library_inventory; A view pública apenas inclui documentos sintéticos publicados acessíveis ao perfil public_demo.

@@ -1,6 +1,11 @@
 # Changelog
 
-## Fase 8.1B — cadastros e OpenAPI (entregue; validação Docker pendente)
+## Fase 8.1C — biblioteca documental (validação Docker pendente)
+- Upload fictício, visualização de chunks, geração de embeddings, publicação e versionamento temporal.
+- Filtro opcional de documento no RAG; remoto apenas leitura de fontes sintéticas publicadas.
+- Migração 009, OpenAPI e documentação atualizados.
+
+## Fase 8.1B — cadastros e OpenAPI (validada pelo operador)
 - Dados mestres: cinco entidades, pesquisa/paginação, formulários, autocomplete, controlo de relações e auditoria.
 - Migração 008 com flags de serviço/autorização; áreas continuam fixas, documentos e regras financeiras não são alterados por CRUD.
 - OpenAPI 3.0.3 e explorador nativo. Acesso remoto de leitura, sem novos privilégios de escrita.

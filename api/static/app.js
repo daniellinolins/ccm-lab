@@ -78,7 +78,7 @@ async function health(){
 function changeTab(tab){
   state.tab=tab;document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!==tab);
   document.querySelectorAll(".nav").forEach(e=>{e.classList.toggle("active",e.dataset.tab===tab);if(e.dataset.tab===tab)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current");});
-  $("invoiceToolbar").hidden=["knowledge","catalog","master"].includes(tab);resetNotice();syncButtons();
+  $("invoiceToolbar").hidden=["knowledge","catalog","master","library"].includes(tab);resetNotice();syncButtons();
 }
 function resetWorkflow(){
   state.guide=null;state.dispute=null;
@@ -233,7 +233,7 @@ $("receiveInvoice").addEventListener("click",()=>run("A receber fatura",async()=
 $("conferCycle").addEventListener("click",()=>run("A conferir ciclo",async()=>{const c=$("cycleId").value;if(!c)throw new Error("Selecione a competência.");const r=await api("/cycles/"+encodeURIComponent(c)+"/conference","operator","POST");const e=box($("cycleResult"));e.append(element("h3",r.processed_lines+" linhas processadas"),element("p",r.processed_invoices+" faturas processadas · "+r.cycle_id));if(state.invoice?.invoice?.id===id()){const data=await api(path()+"/results");renderInvoice(data);}}));
 $("rag2026").addEventListener("click",()=>{$("asOf").value="2026-12-10";});
 $("rag2027").addEventListener("click",()=>{$("asOf").value="2027-01-12";});
-$("askRag").addEventListener("click",()=>run("O modelo está a gerar a resposta RAG",async()=>{const question=$("ragQuestion").value.trim(),as_of=$("asOf").value;if(!question||!as_of)throw new Error("Informe a pergunta e a data.");empty($("ragOutput"),"Aguarda resposta do modelo…");const r=await asyncAsk("knowledge","public",{question,scope:$("scope").value,source:"synthetic",as_of,top_k:5},$("ragOutput"));responseView(r,$("ragOutput"),false);}));
+$("askRag").addEventListener("click",()=>run("O modelo está a gerar a resposta RAG",async()=>{const question=$("ragQuestion").value.trim(),as_of=$("asOf").value;if(!question||!as_of)throw new Error("Informe a pergunta e a data.");empty($("ragOutput"),"Aguarda resposta do modelo…");const payload={question,scope:$("scope").value,source:"synthetic",as_of,top_k:5};const doc=$("ragDocument").value.trim();if(doc)payload.document_id=doc;const r=await asyncAsk("knowledge","public",payload,$("ragOutput"));responseView(r,$("ragOutput"),false);}));
 $("askAgent").addEventListener("click",()=>run("O agente está a consultar ferramentas e gerar a resposta",async()=>{const question=$("agentQuestion").value.trim();if(!id()||!question)throw new Error("Informe a fatura e a pergunta.");empty($("agentOutput"),"Aguarda resposta do modelo…");const r=await asyncAsk("agent","operator",{invoice_id:id(),question},$("agentOutput"));responseView(r,$("agentOutput"),true);}));
 $("refreshWorkflow").addEventListener("click",()=>run("A atualizar workflow",loadWorkflow));
 $("loadDispute").addEventListener("click",()=>run("A consultar contestação",async()=>renderDispute(await api("/disputes/"+encodeURIComponent($("disputeList").value)))));

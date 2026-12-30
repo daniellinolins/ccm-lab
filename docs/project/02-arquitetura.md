@@ -46,3 +46,6 @@ Exemplo FAR v2.0: quantidade 2, unitário reclamado 1600, teto 1400. Reclamado 3
 - A API está ligada a 127.0.0.1:8097 por padrão. O banco e Ollama não publicam portas por padrão.
 - A API local 8097 nunca deve ser exposta pelo túnel. A fase 7.2B acrescenta a API remota 8099 com token dedicado e fila assíncrona; o Access deve permanecer ativo. As rotas síncronas locais podem ultrapassar o timeout de um proxy remoto.
 - O laboratório não envia documentos a serviços de LLM externos; o primeiro setup descarrega dependências e pesos de modelos.
+
+## Pipeline documental interativo
+Upload autorizado → PostgreSQL (bytes e hash) → extração e chunking → E5 (embeddings) → publicação explícita com vigência → retrieval/RAG assíncrono. A versão anterior permanece no histórico. O acesso remoto usa views filtradas; regras financeiras permanecem separadas. A indexação não é treino do LLM.

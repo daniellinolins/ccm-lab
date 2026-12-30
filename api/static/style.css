@@ -60,3 +60,7 @@ main{width:100%;max-width:1450px;padding:26px 30px 12px;margin:0 auto;min-width:
 @media(max-width:680px){.master-fields{grid-template-columns:1fr}}
 #bodyWrap[hidden],#confirmWrap[hidden]{display:none!important}
 #referenceResponse,#operationSpec{max-height:420px;overflow:auto}
+#libraryForm[hidden],#libraryDetail[hidden]{display:none!important}
+#libraryList table{min-width:1020px}
+.chunk-text{white-space:pre-wrap;overflow-wrap:anywhere;display:block;min-width:200px}
+#libraryDetailData td{overflow-wrap:anywhere}

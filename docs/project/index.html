@@ -76,7 +76,9 @@
 <li>A API está ligada a 127.0.0.1:8097 por padrão. O banco e Ollama não publicam portas por padrão.</li>
 <li>A API local 8097 nunca deve ser exposta pelo túnel. A fase 7.2B acrescenta a API remota 8099 com token dedicado e fila assíncrona; o Access deve permanecer ativo. As rotas síncronas locais podem ultrapassar o timeout de um proxy remoto.</li>
 <li>O laboratório não envia documentos a serviços de LLM externos; o primeiro setup descarrega dependências e pesos de modelos.</li>
-</ul><a class="toplink" href="#top">Voltar ao índice</a></article>
+</ul>
+<h3>Pipeline documental interativo</h3>
+<p>Upload autorizado → PostgreSQL (bytes e hash) → extração e chunking → E5 (embeddings) → publicação explícita com vigência → retrieval/RAG assíncrono. A versão anterior permanece no histórico. O acesso remoto usa views filtradas; regras financeiras permanecem separadas. A indexação não é treino do LLM.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="03-modelo-dados"><h2>Modelo entidade-relacionamento (MER)</h2>
 <p>O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 007. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.</p>
 <h3>Domínio financeiro</h3>
@@ -116,7 +118,13 @@
 <li>O armazenamento dos vetores no mesmo banco simplifica a consistência com os chunks.</li>
 <li>ai_job (migração 007) é uma entidade independente, sem FK de negócio: PK UUID, tipo, perfil, estado, payload JSONB temporário, resultado JSONB, código de erro e timestamps. A fila não altera decisões financeiras.</li>
 <li>Não existem tabelas de utilizadores, sessões ou pagamentos reais nesta versão.</li>
-</ul><a class="toplink" href="#top">Voltar ao índice</a></article>
+</ul>
+<h3>Extensão documental 8.1C</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Entidade</th><th scope="col">Relação</th></tr></thead><tbody>
+<tr><td>library_upload</td><td>PK/FK version_id, relação opcional 1:1 com document_version; filename, bytes originais, timestamps</td></tr>
+<tr><td>document_version</td><td>publication_state: uploaded, processed, indexed, published, rejected</td></tr>
+</tbody></table></div>
+<p>As views library_inventory e library_public_inventory servem a UI; library_public_chunks restringe os fragmentos para o remoto. As versões instaladas originalmente são publicadas por defeito.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="04-instalacao"><h2>Instalação e configuração</h2>
 <h3>Pré-requisitos</h3>
 <p>Windows com PowerShell e Docker Desktop em modo Linux containers, ou ambiente compatível com Docker Compose v2 e PowerShell. Git para clonar. Recomenda-se 16 GB de RAM no host, alguns GB livres para containers e modelos e acesso à Internet para descarregar imagens e dependências. No ambiente original, o LLM utilizou cerca de 2,5 GiB e a API cerca de 380 MiB em uma medição; não é uma garantia de dimensionamento. Python, PostgreSQL e Ollama são instalados nos containers.</p>
@@ -138,6 +146,8 @@ docker compose exec -T api python ingestion.py --ingest --profile synthetic
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/005_conference.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
 docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/007_async_jobs.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/009_document_library.sql
 docker compose exec -T api python embeddings.py --index
 docker compose exec -T llm ollama pull qwen3:4b-instruct
 docker compose up -d --build worker
@@ -164,7 +174,9 @@ docker compose start</code></pre>
 <p>A migração 008_master_data.sql adiciona flags enabled aos serviços e autorizações; os registos existentes ficam ativos. Execute antes de reconstruir as imagens da fase 8.1B.</p>
 <pre><code>docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
 docker compose --profile remote up -d --build api worker remote</code></pre>
-<p>O script setup.ps1 já aplica a migração num clone novo. Não apague volumes. Se já publicou a API remota, o grant de SELECT nas tabelas existentes cobre as novas colunas; não são necessários privilégios de escrita adicionais.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<p>O script setup.ps1 já aplica a migração num clone novo. Não apague volumes. Se já publicou a API remota, o grant de SELECT nas tabelas existentes cobre as novas colunas; não são necessários privilégios de escrita adicionais.</p>
+<h3>Atualização — 8.1C</h3>
+<p>Aplicar a migração 009_document_library.sql antes de reconstruir api, worker e remote. A migração preserva as fontes existentes e adiciona o estado de publicação. Consulte README_FASE8_1C.md para o cenário completo.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="05-manual"><h2>Manual de utilização</h2>
 <h3>Interface web</h3>
 <ul>
@@ -256,7 +268,9 @@ docker compose exec -T api python agent.py --invoice-id INV-DEMO-TEST-FAR27 --qu
 </tbody></table></div>
 <p>Não existe exclusão física. As alterações são auditadas na mesma transação. Não inclua dados pessoais ou dados reais. O serviço desativado não é aceito em novas faturas; uma fatura anteriormente recebida mantém o serviço aceito. A autorização desativada é considerada inválida na futura conferência de linhas pendentes. Resultados já calculados não são refeitos. Serviços novos sem regra executável ficam em revisão manual mesmo que exista documentação RAG.</p>
 <h3>Referência da API</h3>
-<p>Abra Qualidade e projeto &gt; Referência da API. O explorador local usa a especificação OpenAPI 3.0.3 em /openapi.json e permite selecionar método/rota, preencher parâmetros, corpo JSON e token, e visualizar resposta HTTP. A execução de escrita exige confirmação explícita, além das permissões no servidor. No modo remoto a interface só oferece operações autorizadas (consulta e envio de tarefas de IA). A especificação pode ser importada em Swagger UI/Postman; não incluímos a biblioteca Swagger UI nem dependências externas. Os contratos de resposta de fluxos antigos são apresentados de forma resumida; os de dados mestres têm schemas explícitos.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<p>Abra Qualidade e projeto &gt; Referência da API. O explorador local usa a especificação OpenAPI 3.0.3 em /openapi.json e permite selecionar método/rota, preencher parâmetros, corpo JSON e token, e visualizar resposta HTTP. A execução de escrita exige confirmação explícita, além das permissões no servidor. No modo remoto a interface só oferece operações autorizadas (consulta e envio de tarefas de IA). A especificação pode ser importada em Swagger UI/Postman; não incluímos a biblioteca Swagger UI nem dependências externas. Os contratos de resposta de fluxos antigos são apresentados de forma resumida; os de dados mestres têm schemas explícitos.</p>
+<h3>Biblioteca documental (Fase 8.1C)</h3>
+<p>No ambiente local, use o token operador para listar documentos e criar versões fictícias. Carregue um texto ou ficheiro Markdown, TXT ou PDF textual autorizado; processe, gere embeddings e publique. Consulte os fragmentos e use Consultar no RAG para selecionar o documento e a data de vigência. A nova versão fecha automaticamente a vigência anterior aberta. O remoto só lista versões sintéticas publicadas e permite consultas, nunca upload. Sem exclusão de documentos. Consulte README_FASE8_1C.md para o exercício Aurora.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="06-base-dados"><h2>Acesso à base de dados</h2>
 <p>O banco PostgreSQL fica na rede interna do Docker. Existem duas opções locais; a primeira não exige instalar nenhum cliente adicional.</p>
 <h3>psql dentro do container</h3>
@@ -306,7 +320,9 @@ SELECT has_table_privilege(&#x27;ccm_reader&#x27;,&#x27;public.invoice&#x27;,&#x
 <p>Para desativar a publicação da porta, feche o DBeaver e reaplique a configuração padrão (sem override):</p>
 <pre><code>docker compose -f docker-compose.yml up -d --wait
 docker compose ps</code></pre>
-<p>Isso pode recriar o container DB, preservando o volume; não use down -v. Não envie dumps, dados históricos, senhas ou tokens no repositório.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<p>Isso pode recriar o container DB, preservando o volume; não use down -v. Não envie dumps, dados históricos, senhas ou tokens no repositório.</p>
+<h3>Biblioteca documental</h3>
+<p>Consultar sem escrever: SELECT document_id, version, state, valid_from, valid_to, chunks, embeddings FROM library_inventory; A view pública apenas inclui documentos sintéticos publicados acessíveis ao perfil public_demo.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="07-testes"><h2>Testes, rastreabilidade e entrevista</h2>
 <h3>Testes sem LLM</h3>
 <pre><code>docker compose exec -T api python tests/test_ingestion_profile.py
