@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCM Lab — Documentação</title><link rel="stylesheet" href="/static/style.css"></head>
+<body id="top"><header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Documentação técnica</small></div></div><div class="top-status"><span class="simulation">Ambiente fictício</span><a href="/">Abrir aplicação</a></div></header>
+<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a></nav><div class="sidebar-bottom">Fase 7.1B · Laboratório independente</div></aside>
+<main class="docs-content"><h1>Documentação do projeto</h1><p>Requisitos, arquitetura, instalação e demonstração técnica.</p><article id="01-requisitos"><h2>Requisitos e contexto</h2>
+<p>CCM Lab é um laboratório independente de aprendizagem, inspirado no domínio de conferência de faturação em saúde. Não é um produto da SPMS ou do SNS, não replica o seu sistema interno e não executa pagamentos. Os prestadores, faturas, regras, prazos, valores e ciclos são fictícios.</p>
+<h3>Matriz de correspondência com a vaga</h3>
+<p>A matriz usa a síntese recuperada do descritivo da candidatura SPMS — Especialista em SI (Desenvolvimento). Não é uma transcrição oficial nem certifica a elegibilidade do candidato. A avaliação completa de requisitos formais exige consultar o anúncio original.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Competência ou responsabilidade</th><th scope="col">Evidência do laboratório</th><th scope="col">Como demonstrar</th></tr></thead><tbody>
+<tr><td>Desenvolvimento e adaptação de aplicações</td><td>Flask, interface JavaScript, PostgreSQL</td><td>Receber fatura e consultar resultado</td></tr>
+<tr><td>Programação e integração de sistemas</td><td>API REST, JSON, tokens, SQL parametrizado</td><td>GET de catálogo e POST de fatura</td></tr>
+<tr><td>Dados, documentos, pesquisa e recuperação</td><td>Ingestão, metadados, chunking, E5, pgvector</td><td>Comparar recuperação lexical e semântica</td></tr>
+<tr><td>Protótipo GenAI baseado em fontes autorizadas</td><td>RAG, filtros de fonte, vigência e perfil, citações</td><td>Perguntas FAR de 2026 e 2027</td></tr>
+<tr><td>Agentes para normas e procedimentos</td><td>Tool Calling nativo, duas ferramentas só de leitura</td><td>Explicar discrepância de uma fatura</td></tr>
+<tr><td>Avaliar o protótipo</td><td>Testes de aceitação e de regressão; avaliação quantitativa planeada</td><td>Ausência de evidência, conflito e citação inválida</td></tr>
+<tr><td>Formação superior e experiência mínima de 3 anos</td><td>Requisitos pessoais, fora do âmbito da implementação</td><td>CV, diplomas e experiência profissional</td></tr>
+</tbody></table></div>
+<h3>Requisitos funcionais implementados</h3>
+<ul>
+<li>RF01: consultar áreas, catálogos, prestadores e autorizações.</li>
+<li>RF02: importar documentos sintéticos ou corpus completo local com versões e origem.</li>
+<li>RF03: pesquisar lexicalmente ou semanticamente com filtros antes da recuperação.</li>
+<li>RF04: responder perguntas com evidência, reconhecer insuficiência e divergência.</li>
+<li>RF05: receber faturas idempotentemente e conferir por ciclo, com valores inteiros em cêntimos.</li>
+<li>RF06: explicar resultados usando ferramentas autorizadas, sem alterar decisões ou montantes.</li>
+<li>RF07: registar contestação, revisão e decisão humana, emitir guia fictícia elegível.</li>
+<li>RF08: consultar auditoria, evidência, estado da fatura e resultado por interface/API.</li>
+<li>RF09: disponibilizar documentação e instalação apenas com documentos sintéticos.</li>
+</ul>
+<h3>Requisitos não funcionais e limites</h3>
+<ul>
+<li>Segurança de demonstração: tokens distintos, validação de payload e consultas parametrizadas. Não é autenticação individual nem RBAC de produção.</li>
+<li>Integridade: chaves, transações, restrições únicas, idempotência e versões documentais imutáveis.</li>
+<li>Auditabilidade: regras referenciam a versão e secção; respostas mostram citações e modelo; alterações de negócio têm eventos.</li>
+<li>Reprodutibilidade: Docker Compose, dependências Python fixadas e modelo de embedding revisionado; o digest LLM é reportado. Imagens com tags e modelo Ollama não são bloqueados por digest.</li>
+<li>Desempenho: corpus pequeno, pesquisa vetorial exata; inferência CPU pode demorar minutos.</li>
+<li>Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual, publicação segura e métricas quantitativas ainda precisam de validação.</li>
+</ul><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="02-arquitetura"><h2>Arquitetura e fluxos</h2>
+<p>O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Não há necessidade de microserviços adicionais para este laboratório.</p>
+<figure><a href="/docs/architecture.svg" target="_blank" rel="noopener"><img src="/docs/architecture.svg" alt="Arquitetura lógica, rede Docker interna e fluxo documental"></a><figcaption>Arquitetura lógica, rede Docker interna e fluxo documental — abrir diagrama em tamanho integral.</figcaption></figure>
+<h3>Componentes</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Componente</th><th scope="col">Responsabilidade</th></tr></thead><tbody>
+<tr><td>api/app.py</td><td>Rotas REST, autenticação por token e página web</td></tr>
+<tr><td>api/ingestion.py</td><td>Leitura dos manifests, normalização, fragmentação, SHA-256 e persistência</td></tr>
+<tr><td>api/embeddings.py</td><td>E5 multilingual ONNX, mean pooling com máscara, normalização L2, 384 dimensões</td></tr>
+<tr><td>api/retrieval.py</td><td>PostgreSQL lexical/full-text e pesquisa por similaridade cosseno</td></tr>
+<tr><td>api/rag.py</td><td>Contexto filtrado, prompt, LLM e validação de evidências</td></tr>
+<tr><td>api/conference.py</td><td>Receção idempotente, validação e cálculo determinístico</td></tr>
+<tr><td>api/agent.py</td><td>Orquestração do Tool Calling, ferramentas permitidas e validação</td></tr>
+<tr><td>api/workflow.py</td><td>Contestação, aprovação, guia e auditoria</td></tr>
+<tr><td>db/</td><td>Esquema, seed, migrações e acesso de leitura opcional</td></tr>
+<tr><td>docs/</td><td>Corpus fictício, manifest histórico e documentação técnica</td></tr>
+<tr><td>tests/</td><td>Testes unitários, integração real e mock DOM</td></tr>
+</tbody></table></div>
+<h3>Fluxo documental e RAG</h3>
+<ul>
+<li>Ingestão: manifest → Markdown por secção ou PDF por página → normalização NFC → chunks até 1200 caracteres, sobreposição 150 quando necessário.</li>
+<li>Persistência: metadados, SHA-256 dos bytes de origem, versão, área, perfil e intervalo de vigência. Uma mesma versão modificada é rejeitada.</li>
+<li>Indexação: o modelo intfloat/multilingual-e5-small codifica passagens e perguntas com prefixos distintos, vetores de dimensão 384 e norma L2 unitária.</li>
+<li>Recuperação: aplicar filtros de fonte, perfil, área e vigência; ordenar por relevância lexical ou similaridade cosseno. O score não é probabilidade de verdade.</li>
+<li>Geração: excluir cabeçalhos sem conteúdo substantivo, enviar contexto autorizado ao Qwen via Ollama, exigir JSON; validar IDs, excertos e números conforme guardrails.</li>
+<li>Resposta: grounded, insufficient, conflict ou denied. Erros de infraestrutura são distintos de insuficiência documental.</li>
+</ul>
+<h3>Conferência e agente</h3>
+<figure><a href="/docs/flow.svg" target="_blank" rel="noopener"><img src="/docs/flow.svg" alt="Fluxo operacional desde receção até revisão e emissão simulada"></a><figcaption>Fluxo operacional desde receção até revisão e emissão simulada — abrir diagrama em tamanho integral.</figcaption></figure>
+<p>O valor aprovado é calculado no backend com a quantidade multiplicada pelo menor entre valor unitário reclamado e teto versionado, se a autorização e suporte forem válidos. O agente não calcula nem decide; usa get_invoice_results e get_invoice_policy para explicar os factos e a regra. O servidor valida argumentos, ID da fatura, citações e valores; falhas resultam em abstinência.</p>
+<p>Exemplo FAR v2.0: quantidade 2, unitário reclamado 1600, teto 1400. Reclamado 3200, apurado 2800 e diferença 400 cêntimos. A mesma data de serviço em dezembro de 2026 usa v1.0, teto 1200.</p>
+<h3>Segurança e decisões técnicas</h3>
+<ul>
+<li>A API pública permite apenas public_demo e não recebe perfil do cliente; analyst é restrito à CLI local.</li>
+<li>O agente tem ferramentas de leitura e não tem funções de aprovação ou alteração.</li>
+<li>A guia exige decisão humana explícita, total confirmado, ausência de bloqueios e validação novamente pelo servidor.</li>
+<li>A API está ligada a 127.0.0.1:8097 por padrão. O banco e Ollama não publicam portas por padrão.</li>
+<li>O ambiente atual não deve ser exposto por túnel sem a Fase 7.2. Tokens padrão estão no código da interface para demo local. Chamadas síncronas de LLM podem ultrapassar o timeout de um proxy remoto.</li>
+<li>O laboratório não envia documentos a serviços de LLM externos; o primeiro setup descarrega dependências e pesos de modelos.</li>
+</ul><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="03-modelo-dados"><h2>Modelo entidade-relacionamento (MER)</h2>
+<p>O modelo físico usa PostgreSQL 16 e pgvector. A decomposição abaixo reflete o schema.sql e as migrações 003 a 006. Os dois diagramas são vistas do mesmo banco, separadas para facilitar a leitura. A seta aponta da tabela filha para a tabela pai (FK); as cardinalidades estão indicadas nas relações principais.</p>
+<h3>Domínio financeiro</h3>
+<figure><a href="/docs/erd-business.svg" target="_blank" rel="noopener"><img src="/docs/erd-business.svg" alt="MER financeiro: prestadores, faturas, resultados, contestação e guias"></a><figcaption>MER financeiro: prestadores, faturas, resultados, contestação e guias — abrir diagrama em tamanho integral.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">Entidade</th><th scope="col">Chaves e finalidade</th></tr></thead><tbody>
+<tr><td>area</td><td>PK code; seis áreas fictícias</td></tr>
+<tr><td>provider</td><td>PK id; prestador</td></tr>
+<tr><td>provider_area</td><td>PK composta provider_id + area_code; associação N:M</td></tr>
+<tr><td>cycle</td><td>PK id; competência mensal única</td></tr>
+<tr><td>service_catalog</td><td>PK composta area_code + service_code</td></tr>
+<tr><td>authorisation</td><td>PK id; prestador, serviço e período de validade</td></tr>
+<tr><td>invoice</td><td>PK id; FK prestador/área e ciclo; payload_sha256</td></tr>
+<tr><td>invoice_line</td><td>PK id; FK fatura/área e serviço; external_line_id único por fatura</td></tr>
+<tr><td>conference_result</td><td>PK id; FK line_id única; FK rule_id opcional; valores e estado</td></tr>
+<tr><td>policy_rule</td><td>PK id; FK catálogo e versão documental; teto e secção</td></tr>
+<tr><td>dispute</td><td>PK id; FK result_id única; estado, minuta e decisão humana</td></tr>
+<tr><td>payment_guide</td><td>PK id; FK ciclo/prestador; FK invoice_id única quando preenchida</td></tr>
+<tr><td>guide_result</td><td>PK guide_id + result_id; resultado só pode pertencer a uma guia</td></tr>
+<tr><td>audit_event</td><td>PK id; ação, ator, entity_id textual e detalhe JSONB</td></tr>
+</tbody></table></div>
+<p>authorisation_ref na linha é referência textual validada pela regra de negócio, não FK física. audit_event.entity_id também é textual: pode referenciar diferentes entidades. A migração 006 permite invoice_id nulo para compatibilidade, mas a emissão da aplicação associa uma fatura.</p>
+<h3>Domínio documental e vetorial</h3>
+<figure><a href="/docs/erd-docs.svg" target="_blank" rel="noopener"><img src="/docs/erd-docs.svg" alt="MER documental: documentos, versões, chunks, embeddings e regras"></a><figcaption>MER documental: documentos, versões, chunks, embeddings e regras — abrir diagrama em tamanho integral.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">Entidade</th><th scope="col">Chaves e finalidade</th></tr></thead><tbody>
+<tr><td>document</td><td>PK id; FK area_code opcional; source_type e scope_code</td></tr>
+<tr><td>document_version</td><td>PK id; UNIQUE document_id + version; URI, perfil, validade, hash</td></tr>
+<tr><td>document_chunk</td><td>PK id; FK versão, ordinal único por versão; página ou secção, offsets e conteúdo</td></tr>
+<tr><td>chunk_embedding</td><td>PK chunk_id + model_id; FK chunk; vector(384), hash e contagem de tokens</td></tr>
+<tr><td>policy_rule</td><td>Liga catálogo e versão documental, com UNIQUE área + serviço + versão</td></tr>
+</tbody></table></div>
+<p>Uma área pode ter muitos documentos. Um documento tem várias versões; cada versão pode ter vários chunks e cada chunk pode ter embeddings de diferentes modelos. Documento histórico tem vigência desconhecida e perfil analyst. Uma regra aponta para uma versão sintética e guarda a secção, não uma FK direta ao chunk.</p>
+<h3>Integridade e decisões</h3>
+<ul>
+<li>Chaves compostas impedem a associação de prestadores e serviços a áreas incorretas.</li>
+<li>Datas e quantidades possuem checks; cêntimos inteiros evitam erros de arredondamento.</li>
+<li>A chave única por linha evita duplicar resultados e a chave de faturação permite deteção de payload conflitante.</li>
+<li>O armazenamento dos vetores no mesmo banco simplifica a consistência com os chunks.</li>
+<li>Não existem tabelas de utilizadores, sessões, jobs assíncronos ou pagamentos reais nesta versão.</li>
+</ul><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="04-instalacao"><h2>Instalação e configuração</h2>
+<h3>Pré-requisitos</h3>
+<p>Windows com PowerShell e Docker Desktop em modo Linux containers, ou ambiente compatível com Docker Compose v2 e PowerShell. Git para clonar. Recomenda-se 16 GB de RAM no host, alguns GB livres para containers e modelos e acesso à Internet para descarregar imagens e dependências. No ambiente original, o LLM utilizou cerca de 2,5 GiB e a API cerca de 380 MiB em uma medição; não é uma garantia de dimensionamento. Python, PostgreSQL e Ollama são instalados nos containers.</p>
+<h3>Clone limpo (perfil sintético)</h3>
+<p>O repositório está inicialmente privado. Um avaliador precisa receber autorização antes de clonar. Trabalhe numa pasta nova; não use este procedimento para apagar uma instalação existente.</p>
+<pre><code>git clone https://github.com/daniellinolins/ccm-lab.git
+cd ccm-lab
+docker --version
+docker compose version
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1</code></pre>
+<p>O bypass é restrito ao processo invocado; reveja o script antes de executar. O script copia .env.example apenas se .env não existir, inicia serviços, aplica migrações, importa o corpus sintético, instala regras, indexa embeddings, descarrega Qwen e cria uma fatura fictícia. Interrompe ao primeiro erro e não apaga volumes. A opção -SkipModelPull permite saltar o download do LLM, mas não permite RAG/agente sem modelo local. O corpus sintético é suficiente: 11 versões, 47 chunks; não requer PDFs.</p>
+<p>O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome, uma porta livre e um projeto Compose distinto (por exemplo, $env:COMPOSE_PROJECT_NAME = &#x27;ccm-lab-clean&#x27;). Mantenha esse nome nas próximas chamadas Compose para não misturar volumes. Não use down -v.</p>
+<h3>Ordem manual equivalente (PowerShell)</h3>
+<pre><code>if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d --build --wait --wait-timeout 180
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/003_document_ingestion.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/004_embeddings.sql
+docker compose exec -T api python ingestion.py --ingest --profile synthetic
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/005_conference.sql
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/006_workflow.sql
+docker compose exec -T api python embeddings.py --index
+docker compose exec -T llm ollama pull qwen3:4b-instruct
+docker compose exec -T api python tests/seed_demo.py
+docker compose exec -T api python tests/acceptance_fase7_1b.py</code></pre>
+<p>Abra http://localhost:8097 e http://localhost:8097/docs. A saúde da API testa a base de dados e a extensão, mas não garante que o LLM e os embeddings já estejam disponíveis.</p>
+<h3>Atualizar instalação existente</h3>
+<p>Extraia o pacote incremental na raiz ou faça git pull após o commit da versão. Preserve .env, docs/original e os volumes. Se o corpus, embeddings e migrações anteriores já estiverem preparados, não execute novamente o instalador de raiz.</p>
+<pre><code>docker compose up -d --build api
+docker compose exec -T api python tests/test_ingestion_profile.py
+docker compose exec -T api python tests/acceptance_fase7_1b.py</code></pre>
+<p>O modo full continua a ser o padrão da ingestão e exige os seis PDFs originais exatos do manifest histórico. Para quem possui o material autorizado localmente: docker compose exec -T api python ingestion.py --ingest --profile full. A opção synthetic não apaga entradas históricas previamente ingeridas; num banco novo elas não existem. Se uma versão divergir em hash, não altere o banco para contornar a verificação: confirme os ficheiros originais e finais de linha. Nunca distribua PDFs sem autorização.</p>
+<h3>Operação e diagnóstico</h3>
+<pre><code>docker compose ps
+docker compose logs --tail=80 api llm
+docker compose exec -T api python embeddings.py --status
+docker compose exec -T llm ollama list
+docker compose stop
+docker compose start</code></pre>
+<p>401: confirmar o token da função e a configuração .env. 503: verificar banco, Ollama e downloads. Se a infraestrutura estiver correta mas a IA responder insufficient, consultar reason e evidências; não desativar guardrails. O primeiro carregamento pode ser lento. Não confundir stop com apagar volumes.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="05-manual"><h2>Manual de utilização</h2>
+<h3>Interface web</h3>
+<ul>
+<li>Aceder a http://localhost:8097. Em ambiente local com .env.example, clicar Usar tokens de demo. Se alterou tokens, introduzir os três valores próprios nos campos correspondentes. A página guarda-os em memória, não em storage persistente.</li>
+<li>Conferência: consultar INV-DEMO-TEST-FAR27 (criada no setup) ou receber novo JSON, alterando o ID para um identificador fictício único. Executar a competência 2027-01, selecionar a fatura e clicar Consultar.</li>
+<li>Verificar os totais: para duas unidades a 1600 cêntimos e teto de 1400, os valores são 32,00 € reclamados, 28,00 € apurados e 4,00 € de diferença. O código é DEMO-TETO.</li>
+<li>Conhecimento RAG: escolher FAR, perguntar Qual o teto fictício do medicamento? e comparar datas 2026-12-10 e 2027-01-12. Conferir v1.0/1200 e v2.0/1400 nas fontes. Perguntar pelo satélite fictício de Júpiter; esperar insufficient.</li>
+<li>Agente financeiro: selecionar a fatura e pedir explicação da diferença. Verificar tool_trace, factos, versão e citação. Os valores vêm do motor SQL/Python. O LLM pode abster-se ou falhar na validação.</li>
+<li>Revisão e guias: para uma fatura nova validada, abrir contestação sobre L1, iniciar revisão, selecionar Manter resultado, inserir nota e confirmar decisão humana. A guia fica elegível quando não há bloqueios. Introduzir nota, confirmar total e autorizar guia simulada. Consultar auditoria. Para testar bloqueio, escolher Revisão necessária numa fatura diferente.</li>
+<li>A página Documentação abre noutra aba, para preservar os campos da operação na aba original. Limpar tokens após uso.</li>
+</ul>
+<h3>API REST</h3>
+<p>Todos os paths abaixo começam em /api/v1, exceto /health. O token Bearer é obrigatório nas rotas /api/v1. Público, operador e aprovador são tokens de demonstração distintos; não representam contas individuais.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Método e path</th><th scope="col">Token</th><th scope="col">Função</th></tr></thead><tbody>
+<tr><td>GET /health</td><td>Nenhum</td><td>Estado da API e PostgreSQL</td></tr>
+<tr><td>GET /areas</td><td>Público</td><td>Listar áreas</td></tr>
+<tr><td>GET /areas/{code}/services</td><td>Público</td><td>Catálogo</td></tr>
+<tr><td>GET /providers/{provider_id}</td><td>Público</td><td>Prestador</td></tr>
+<tr><td>GET /authorisations/{ref}</td><td>Público</td><td>Autorização</td></tr>
+<tr><td>POST /knowledge/ask</td><td>Público</td><td>RAG</td></tr>
+<tr><td>GET /invoices</td><td>Operador</td><td>Listar até 100 faturas</td></tr>
+<tr><td>POST /invoices</td><td>Operador</td><td>Receber fatura JSON</td></tr>
+<tr><td>POST /cycles/{cycle_id}/conference</td><td>Operador</td><td>Conferir ciclo</td></tr>
+<tr><td>GET /invoices/{invoice_id}/results</td><td>Operador</td><td>Resultados e regra</td></tr>
+<tr><td>POST /agent/ask</td><td>Operador</td><td>Explicação fundamentada</td></tr>
+<tr><td>GET /invoices/{invoice_id}/guide</td><td>Operador</td><td>Prévia da guia</td></tr>
+<tr><td>POST /invoices/{invoice_id}/guide/approve</td><td>Aprovador</td><td>Aprovar guia fictícia</td></tr>
+<tr><td>GET /invoices/{invoice_id}/disputes</td><td>Operador</td><td>Contestações</td></tr>
+<tr><td>POST /invoices/{invoice_id}/disputes</td><td>Operador</td><td>Abrir contestação</td></tr>
+<tr><td>GET /disputes/{dispute_id}</td><td>Operador</td><td>Consultar</td></tr>
+<tr><td>POST /disputes/{dispute_id}/review</td><td>Operador</td><td>Iniciar revisão</td></tr>
+<tr><td>POST /disputes/{dispute_id}/decision</td><td>Aprovador</td><td>Decisão humana</td></tr>
+<tr><td>GET /invoices/{invoice_id}/audit</td><td>Operador</td><td>Eventos relacionados</td></tr>
+</tbody></table></div>
+<p>Códigos comuns: 200 sucesso, 201 criação, 400 entrada inválida, 401 token inválido/ausente, 403 tentativa de acesso negado ao corpus, 404 recurso ausente, 409 conflito de estado ou payload, 503 indisponibilidade de serviço. Respostas RAG insufficient e conflict são resultados válidos da consulta, não erros HTTP.</p>
+<h3>Exemplos API PowerShell</h3>
+<p>Os tokens abaixo são os padrões públicos de DEMONSTRAÇÃO LOCAL e não devem ser usados em exposição remota.</p>
+<pre><code>$base = &#x27;http://localhost:8097/api/v1&#x27;
+$pub = @{Authorization=&#x27;Bearer ccm-lab-local-demo&#x27;}
+$op = @{Authorization=&#x27;Bearer ccm-lab-operator-demo&#x27;}
+$ap = @{Authorization=&#x27;Bearer ccm-lab-approver-demo&#x27;}
+Invoke-RestMethod &quot;$base/areas&quot; -Headers $pub
+$body = Get-Content examples/invoice_demo.json -Raw | ConvertFrom-Json
+$body.id = &#x27;INV-DEMO-API-001&#x27;
+Invoke-RestMethod &quot;$base/invoices&quot; -Headers $op -Method Post -ContentType &#x27;application/json&#x27; -Body ($body | ConvertTo-Json -Depth 10)
+Invoke-RestMethod &quot;$base/cycles/2027-01/conference&quot; -Headers $op -Method Post
+$id = $body.id
+Invoke-RestMethod &quot;$base/invoices/$id/results&quot; -Headers $op | ConvertTo-Json -Depth 12</code></pre>
+<pre><code>$q = @{question=&#x27;Qual o teto ficticio do medicamento?&#x27;;scope=&#x27;FAR&#x27;;as_of=&#x27;2027-01-12&#x27;} | ConvertTo-Json
+Invoke-RestMethod &quot;$base/knowledge/ask&quot; -Headers $pub -Method Post -ContentType &#x27;application/json&#x27; -Body $q | ConvertTo-Json -Depth 12
+$a = @{invoice_id=$id;question=&#x27;Explique a diferenca e indique a regra aplicada.&#x27;} | ConvertTo-Json
+Invoke-RestMethod &quot;$base/agent/ask&quot; -Headers $op -Method Post -ContentType &#x27;application/json&#x27; -Body $a | ConvertTo-Json -Depth 12</code></pre>
+<pre><code>$did = &#x27;DSP-DEMO-API-001&#x27;
+$d = @{id=$did;line_id=&#x27;L1&#x27;;reason=&#x27;Revisao ficticia do teto&#x27;} | ConvertTo-Json
+Invoke-RestMethod &quot;$base/invoices/$id/disputes&quot; -Headers $op -Method Post -ContentType &#x27;application/json&#x27; -Body $d
+Invoke-RestMethod &quot;$base/disputes/$did/review&quot; -Headers $op -Method Post
+$decision = @{decision=&#x27;maintain_result&#x27;;confirm=$true;note=&#x27;Confirmacao humana ficticia&#x27;} | ConvertTo-Json
+Invoke-RestMethod &quot;$base/disputes/$did/decision&quot; -Headers $ap -Method Post -ContentType &#x27;application/json&#x27; -Body $decision
+Invoke-RestMethod &quot;$base/invoices/$id/guide&quot; -Headers $op
+# Executar somente se ready e total_cents=2800:
+$guide = @{confirm=$true;expected_total_cents=2800;note=&#x27;Aprovacao humana ficticia&#x27;} | ConvertTo-Json
+Invoke-RestMethod &quot;$base/invoices/$id/guide/approve&quot; -Headers $ap -Method Post -ContentType &#x27;application/json&#x27; -Body $guide
+Invoke-RestMethod &quot;$base/invoices/$id/audit&quot; -Headers $op</code></pre>
+<p>Use IDs novos para repetir o fluxo com estados novos; reutilizar ID com payload diferente é conflito. A aprovação revalida o resultado e pode ser recusada. Não enviar informações reais.</p>
+<h3>CLI (dentro dos containers)</h3>
+<pre><code>docker compose exec -T api python ingestion.py --dry-run --profile synthetic
+docker compose exec -T api python embeddings.py --probe
+docker compose exec -T api python retrieval.py --query &quot;1400&quot; --scope FAR --as-of 2027-01-12 --mode compare --top-k 3
+docker compose exec -T api python rag.py --query &quot;Qual o teto ficticio?&quot; --scope FAR --as-of 2027-01-12
+docker compose exec -T api python rag.py --query &quot;Qual o prazo ficticio de contestacao? As fontes divergem?&quot; --scope TEST --role analyst --as-of 2027-01-12
+docker compose exec -T api python agent.py --invoice-id INV-DEMO-TEST-FAR27 --query &quot;Explique a diferenca e a regra.&quot;</code></pre>
+<p>Analyst é uma capacidade do operador local, não uma função que possa ser solicitada pela API pública. As instruções de CLI não são uma forma de acesso de visitantes remotos.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="06-base-dados"><h2>Acesso à base de dados</h2>
+<p>O banco PostgreSQL fica na rede interna do Docker. Existem duas opções locais; a primeira não exige instalar nenhum cliente adicional.</p>
+<h3>psql dentro do container</h3>
+<p>Abra o cliente SQL com o utilizador proprietário do laboratório e comece uma transação somente leitura para inspeção. O proprietário continua privilegiado fora dessa transação.</p>
+<pre><code>docker compose exec db psql -X -U ccm_lab -d ccm_lab</code></pre>
+<p>Dentro do psql:</p>
+<pre><code>BEGIN READ ONLY;
+\dt
+\d invoice
+SELECT id, cycle_id, area_code, status FROM invoice ORDER BY id;
+SELECT i.id, l.external_line_id, r.claimed_cents, r.approved_cents,
+       r.claimed_cents-r.approved_cents AS difference_cents
+FROM invoice i JOIN invoice_line l ON l.invoice_id=i.id
+JOIN conference_result r ON r.line_id=l.id
+WHERE i.id=&#x27;INV-DEMO-TEST-FAR27&#x27;;
+SELECT d.source_type, count(DISTINCT v.id) AS versions, count(c.id) AS chunks
+FROM document d JOIN document_version v ON v.document_id=d.id
+JOIN document_chunk c ON c.document_version_id=v.id GROUP BY d.source_type;
+SELECT model_id, vector_dims(embedding), count(*) FROM chunk_embedding
+GROUP BY model_id, vector_dims(embedding);
+SELECT action, actor, entity_id, created_at FROM audit_event ORDER BY id DESC LIMIT 20;
+ROLLBACK;
+\q</code></pre>
+<h3>DBeaver (opcional)</h3>
+<p>Para avaliar visualmente tabelas, chaves e ERD, instale DBeaver Community e utilize a configuração abaixo. Não publique a porta PostgreSQL no Cloudflare Tunnel.</p>
+<p>Criar o utilizador de leitura, após as migrações:</p>
+<pre><code>Get-Content -Raw db/reader.sql | docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1
+docker compose exec db psql -X -U ccm_lab -d ccm_lab</code></pre>
+<p>No psql, defina uma senha nova e forte interativamente, sem a escrever em comandos nem no Git. Verifique as permissões e saia:</p>
+<pre><code>\password ccm_reader
+SELECT has_table_privilege(&#x27;ccm_reader&#x27;,&#x27;public.invoice&#x27;,&#x27;SELECT&#x27;) AS can_read,
+       has_table_privilege(&#x27;ccm_reader&#x27;,&#x27;public.invoice&#x27;,&#x27;INSERT&#x27;) AS can_insert,
+       has_table_privilege(&#x27;ccm_reader&#x27;,&#x27;public.invoice&#x27;,&#x27;UPDATE&#x27;) AS can_update,
+       has_table_privilege(&#x27;ccm_reader&#x27;,&#x27;public.invoice&#x27;,&#x27;DELETE&#x27;) AS can_delete;
+\q</code></pre>
+<p>Resultado esperado true, false, false, false. A senha não é definida pelo pacote. O script concede SELECT nas tabelas do laboratório e não concede privilégios de escrita; default_transaction_read_only é uma proteção adicional, não substitui os grants. O leitor pode ver dados históricos existentes nesta instância; destina-se somente ao responsável local.</p>
+<pre><code>docker compose -f docker-compose.yml -f compose.db-access.yml up -d --wait</code></pre>
+<div class="table-wrap"><table><thead><tr><th scope="col">Campo DBeaver</th><th scope="col">Valor</th></tr></thead><tbody>
+<tr><td>Driver</td><td>PostgreSQL</td></tr>
+<tr><td>Host</td><td>127.0.0.1</td></tr>
+<tr><td>Port</td><td>55432</td></tr>
+<tr><td>Database</td><td>ccm_lab</td></tr>
+<tr><td>User</td><td>ccm_reader</td></tr>
+<tr><td>Password</td><td>A senha definida no psql</td></tr>
+</tbody></table></div>
+<p>A porta 55432 só é ligada ao loopback. Em DBeaver, testar ligação e abrir Schemas → public → Tables. Não ligar como ccm_lab se apenas pretende consultar.</p>
+<p>Para desativar a publicação da porta, feche o DBeaver e reaplique a configuração padrão (sem override):</p>
+<pre><code>docker compose -f docker-compose.yml up -d --wait
+docker compose ps</code></pre>
+<p>Isso pode recriar o container DB, preservando o volume; não use down -v. Não envie dumps, dados históricos, senhas ou tokens no repositório.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="07-testes"><h2>Testes, rastreabilidade e entrevista</h2>
+<h3>Testes sem LLM</h3>
+<pre><code>docker compose exec -T api python tests/test_ingestion_profile.py
+docker compose exec -T api python tests/acceptance_fase7_1b.py
+docker compose exec -T api python tests/test_chunking.py
+docker compose exec -T api python tests/test_embeddings.py
+docker compose exec -T api python tests/test_rag.py
+docker compose exec -T api python tests/test_agent.py
+docker compose exec -T api python tests/test_workflow.py
+docker compose exec -T api python tests/acceptance_fase1.py
+docker compose exec -T api python tests/acceptance_fase5a.py
+docker compose exec -T api python tests/acceptance_fase6.py
+docker compose exec -T api python tests/acceptance_fase7.py</code></pre>
+<p>A fase 7 utiliza fixtures de aceitação 5A e 6; execute-as antes. O mock DOM pode ser executado com Node instalado no host: node tests/test_ui_mock.js. Não substitui teste visual no navegador.</p>
+<h3>Testes com LLM ou corpus histórico</h3>
+<pre><code>docker compose exec -T api python tests/acceptance_fase4.py
+docker compose exec -T api python tests/acceptance_fase5b.py</code></pre>
+<p>Os testes de aceitação originais das fases 2 e 3 assumem corpus completo de 17 versões, 860 chunks, incluindo 490 páginas PDF. Execute-os apenas no ambiente full original. O novo teste 7.1B verifica especificamente o inventário sintético, embeddings, regras e a documentação, independentemente da presença de documentos históricos. Um clone limpo precisa mostrar zero documentos históricos. Os testes com LLM podem demorar vários minutos e resultados gerados podem variar.</p>
+<h3>Tópicos de entrevista e demonstração</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Conceito</th><th scope="col">Explicação no projeto</th></tr></thead><tbody>
+<tr><td>RAG versus fine-tuning</td><td>Recuperar fontes no momento da pergunta, sem retreinar o LLM</td></tr>
+<tr><td>Chunking versus tokenização</td><td>Dividir texto por secção/página e caracteres; tokenizer traduz texto em tokens para o modelo</td></tr>
+<tr><td>Embedding e similaridade</td><td>Vetor denso, norma L2 e ordenação por cosseno; score não certifica verdade</td></tr>
+<tr><td>Tool Calling</td><td>LLM propõe ferramentas; backend valida e executa, envia resultados</td></tr>
+<tr><td>Grounding</td><td>Resposta apoiada em evidências; validações reduzem mas não eliminam alucinações</td></tr>
+<tr><td>Data lineage</td><td>Documento → versão → chunk → citação e regras com referência</td></tr>
+<tr><td>Idempotência</td><td>Repetir receção com mesmo payload ou conferência não duplica efeitos</td></tr>
+<tr><td>Human-in-the-loop</td><td>Decisão humana separada do agente, confirmação explícita, registo de auditoria</td></tr>
+<tr><td>Testes</td><td>Unitário com mocks vs integração real com banco e modelo; regressão a partir de falhas observadas</td></tr>
+<tr><td>Git, Docker e entrega</td><td>Commit versiona código; Compose reproduz serviços; volumes preservam dados</td></tr>
+</tbody></table></div>
+<h3>Estado e próximos passos</h3>
+<p>Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A próxima etapa é proteção do acesso remoto (incluindo chamadas demoradas); a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>

@@ -1,0 +1,47 @@
+# Testes, rastreabilidade e entrevista
+
+## Testes sem LLM
+
+```powershell
+docker compose exec -T api python tests/test_ingestion_profile.py
+docker compose exec -T api python tests/acceptance_fase7_1b.py
+docker compose exec -T api python tests/test_chunking.py
+docker compose exec -T api python tests/test_embeddings.py
+docker compose exec -T api python tests/test_rag.py
+docker compose exec -T api python tests/test_agent.py
+docker compose exec -T api python tests/test_workflow.py
+docker compose exec -T api python tests/acceptance_fase1.py
+docker compose exec -T api python tests/acceptance_fase5a.py
+docker compose exec -T api python tests/acceptance_fase6.py
+docker compose exec -T api python tests/acceptance_fase7.py
+```
+
+A fase 7 utiliza fixtures de aceitação 5A e 6; execute-as antes. O mock DOM pode ser executado com Node instalado no host: node tests/test_ui_mock.js. Não substitui teste visual no navegador.
+
+## Testes com LLM ou corpus histórico
+
+```powershell
+docker compose exec -T api python tests/acceptance_fase4.py
+docker compose exec -T api python tests/acceptance_fase5b.py
+```
+
+Os testes de aceitação originais das fases 2 e 3 assumem corpus completo de 17 versões, 860 chunks, incluindo 490 páginas PDF. Execute-os apenas no ambiente full original. O novo teste 7.1B verifica especificamente o inventário sintético, embeddings, regras e a documentação, independentemente da presença de documentos históricos. Um clone limpo precisa mostrar zero documentos históricos. Os testes com LLM podem demorar vários minutos e resultados gerados podem variar.
+
+## Tópicos de entrevista e demonstração
+
+| Conceito | Explicação no projeto |
+| --- | --- |
+| RAG versus fine-tuning | Recuperar fontes no momento da pergunta, sem retreinar o LLM |
+| Chunking versus tokenização | Dividir texto por secção/página e caracteres; tokenizer traduz texto em tokens para o modelo |
+| Embedding e similaridade | Vetor denso, norma L2 e ordenação por cosseno; score não certifica verdade |
+| Tool Calling | LLM propõe ferramentas; backend valida e executa, envia resultados |
+| Grounding | Resposta apoiada em evidências; validações reduzem mas não eliminam alucinações |
+| Data lineage | Documento → versão → chunk → citação e regras com referência |
+| Idempotência | Repetir receção com mesmo payload ou conferência não duplica efeitos |
+| Human-in-the-loop | Decisão humana separada do agente, confirmação explícita, registo de auditoria |
+| Testes | Unitário com mocks vs integração real com banco e modelo; regressão a partir de falhas observadas |
+| Git, Docker e entrega | Commit versiona código; Compose reproduz serviços; volumes preservam dados |
+
+## Estado e próximos passos
+
+Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A próxima etapa é proteção do acesso remoto (incluindo chamadas demoradas); a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.

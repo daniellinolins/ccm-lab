@@ -1,0 +1,27 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad=.25, nodesep=.35, ranksep=.5, fontname="Arial", labelloc=t];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f5", color="#447a83", fontname="Arial", fontsize=12, margin=".18,.11"];
+edge [color="#577482", fontname="Arial", fontsize=10];
+host [label="Navegador / PowerShell\n127.0.0.1:8097"];
+source [label="Corpus local\nMarkdown / PDF autorizado", fillcolor="#fff4dd",color="#a97a27"];
+subgraph cluster_docker {
+label="Rede Docker Compose"; color="#a8bdc7"; style=rounded;
+api [label="API Flask / Gunicorn\nHTML · JS · REST · docs", fillcolor="#dcecf2"];
+ing [label="Ingestão + embeddings\nSHA-256 · E5 ONNX"];
+rag [label="Recuperação + RAG\nFiltros · evidência"];
+biz [label="Conferência + workflow\nCêntimos · decisão humana"];
+agent [label="Agente\nTool Calling de leitura"];
+db [shape=cylinder,label="PostgreSQL + pgvector\nDados · chunks · vetores",fillcolor="#dcecf2"];
+llm [label="Ollama · Qwen3 4B\nLLM local",fillcolor="#fff4dd",color="#a97a27"];
+{rank=same; ing; rag; biz; agent}
+{rank=same; db; llm}
+api -> rag; api -> biz; api -> agent;
+ing -> db [label="persistir"];
+rag -> db [label="buscar"];
+biz -> db [label="SQL"];
+agent -> db [label="tools"];
+rag -> llm [label="contexto / JSON",dir=both];
+agent -> llm [label="tools / JSON",dir=both];
+}
+host -> api [label="HTTP local",dir=both]; source -> ing;
+}

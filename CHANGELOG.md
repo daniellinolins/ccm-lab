@@ -1,0 +1,34 @@
+# Changelog
+
+## Fase 7.1B — entregue, validação Docker pendente
+- Documentação Markdown e página /docs integrada, diagramas SVG e manual.
+- Perfil de ingestão synthetic explícito; modo full permanece padrão.
+- Bootstrap ordenado, fatura de demonstração e testes sintéticos independentes.
+- Acesso opcional psql/DBeaver em loopback, role ccm_reader.
+- Sem alterações destrutivas ou exposição remota.
+
+## Fase 7.1A — Git
+- Preparação para versionamento Git: exclusões, atributos e documentação inicial.
+
+## Fase 7 — entregue, validação do operador pendente
+- Interface local, conferência, RAG, agente e revisão/guias.
+- Novas consultas GET de faturas, contestações e auditoria.
+
+## Fase 6 — validada
+- Workflow determinístico, contestação e aprovação humana separada.
+- Guias simuladas, auditoria, idempotência e bloqueio de guias parciais.
+
+## Fases 5A e 5B — validadas
+- Conferência financeira determinística e regras versionadas.
+- Agente com Tool Calling nativo, citações e verificação de valores.
+- Correção de falsos positivos do guardrail, reproduzidos em regressão.
+
+## Fases 1 a 4 — validadas
+- API REST, PostgreSQL, Docker, ingestão, chunking, embeddings, pgvector,
+  recuperação documental, RAG, geração estruturada e guardrails.
+
+## Fase 0
+- Especificação, esquema inicial e corpus sintético.
+
+O histórico acima documenta o desenvolvimento que precedeu a criação
+do Git. Não representa commits ou releases que já existiam no repositório.

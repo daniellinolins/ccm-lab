@@ -1,0 +1,26 @@
+digraph G {
+graph [rankdir=TB,bgcolor="transparent",pad=.2,nodesep=.28,ranksep=.42];
+node [shape=box,style="rounded,filled",fillcolor="#edf5f5",color="#447a83",fontname="Arial",fontsize=12,margin=".18,.1"];
+edge [fontname="Arial",fontsize=10,color="#577482"];
+receive [label="Receber fatura\nValidar payload e idempotência"];
+conf [label="Conferência por ciclo\nAutorização · suporte · regra vigente"];
+valid [shape=diamond,label="Todas as linhas\nvalidadas?",fillcolor="#fff4dd",color="#a97a27"];
+manual [label="Revisão manual\nSem guia parcial",fillcolor="#fff4dd",color="#a97a27"];
+agent [label="Agente opcional\nExplicação de leitura"];
+elig [shape=diamond,label="Há contestação\npendente?",fillcolor="#fff4dd",color="#a97a27"];
+review [label="Operador inicia revisão\nAprovador decide"];
+maintain [shape=diamond,label="Manter\nresultado?",fillcolor="#fff4dd",color="#a97a27"];
+hold [label="Bloqueado\nRevisão necessária",fillcolor="#fff4dd",color="#a97a27"];
+approve [label="Aprovador confirma\nTotal e nota"];
+guide [label="Guia simulada\nAuditoria",fillcolor="#dcefe1",color="#39744c"];
+receive -> conf -> valid;
+valid -> manual [label="Não"];
+valid -> elig [label="Sim"];
+conf -> agent [style=dashed,label="Consulta"];
+elig -> review [label="Sim"];
+review -> maintain;
+maintain -> hold [label="Não"];
+maintain -> approve [label="Sim"];
+elig -> approve [label="Não"];
+approve -> guide [label="Revalidação OK"];
+}

@@ -1,0 +1,12 @@
+digraph G {
+graph [rankdir=TB,bgcolor="transparent",pad=.2,nodesep=.35,ranksep=.42];
+node [shape=record,style=filled,fillcolor="#edf5f5",color="#447a83",fontname="Arial",fontsize=12];
+edge [color="#577482",fontname="Arial",fontsize=10,arrowsize=.65];
+area [label="{area|PK code}"]; doc [label="{document|PK id\lFK area_code (opcional)\lsource_type, scope_code\l}"];
+ver [label="{document_version|PK id\lFK document_id\lUQ document_id + version\lvalid_from, valid_to, sha256\laccess_role, source_uri\l}"];
+chunk [label="{document_chunk|PK id\lFK document_version_id\lUQ versão + ordinal\lpágina ou secção, offsets, content\l}"];
+emb [label="{chunk_embedding|PK/FK chunk_id\lPK model_id\lvector(384), content_sha256\l}"];
+rule [label="{policy_rule|PK id\lFK document_version_id\lFK catálogo\lcap_cents, section_ref\l}"];
+cat [label="{service_catalog|PK área + serviço}"];
+doc -> area; ver -> doc [label="N:1"]; chunk -> ver [label="N:1"]; emb -> chunk [label="N:1"]; rule -> ver; rule -> cat; cat -> area;
+}

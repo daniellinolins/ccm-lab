@@ -1,14 +1,49 @@
-# CCM Lab — Fase 0 | projeto independente de aprendizagem
-Inspirado na estrutura dos manuais públicos de relacionamento disponibilizados pelo candidato. Não é um produto da SPMS, não contém dados pessoais e não reproduz regras reais. Os documentos fictícios não têm validade operacional. Não usar em contexto clínico, financeiro ou legal real.
+# CCM Lab — Conferência financeira simulada e agentes de IA
 
-## Conteúdo
-- docs/: 11 documentos fictícios, incluindo duas versões de Farmácias, procedimento interno e fontes deliberadamente conflitantes de teste, com manifesto.
-- db/: catálogo fictício e esquema relacional inicial PostgreSQL.
-- api/: contratos das APIs de domínio e do futuro agente.
-- tests/: 20 critérios de aceitação para implementar e executar.
+Laboratório independente de aprendizagem e demonstração técnica, desenvolvido para explorar competências de desenvolvimento de sistemas, engenharia de dados, pesquisa documental, integração e inteligência artificial generativa. Não é um produto da SPMS ou do SNS. Todos os dados e regras de negócio são fictícios; não há pagamentos reais.
 
-## Próxima fase
-Implementar Flask + PostgreSQL, ingestão PDF/Markdown, chunks com página/secção, pgvector, embeddings e geração por modelo configurável. O agente deverá filtrar área, perfil, tipo de fonte e vigência antes da recuperação, devolver citações verificáveis e manter a fonte histórica distinta da simulada. A aprovação humana e os testes são essenciais.
+## Tecnologias
+
+Python/Flask, PostgreSQL/pgvector, embeddings multilingual-e5-small, Ollama/Qwen3, JavaScript/HTML/CSS e Docker Compose.
+
+## Instalação autónoma (Windows PowerShell)
+
+O repositório inicialmente privado requer autorização para clonar. Numa pasta nova, com Git e Docker Desktop/Linux containers:
+
+```powershell
+git clone https://github.com/daniellinolins/ccm-lab.git
+cd ccm-lab
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+
+O script usa somente o corpus sintético, copia .env.example se necessário, aplica as migrações na ordem correta, indexa embeddings, descarrega o modelo local e prepara a fatura fictícia. Não apaga volumes. Consulte [instalação e diagnóstico](docs/project/04-instalacao.md) para detalhes, procedimento manual e utilização de outra porta. A validação Docker em clone limpo ainda deve ser executada pelo operador.
+
+- Interface: http://localhost:8097
+- Documentação: http://localhost:8097/docs
+- Saúde da API: http://localhost:8097/health
+
+Na instalação **já preparada**, basta atualizar a API: `docker compose up -d --build api`. Preserve .env, volumes e PDFs locais autorizados. Perfil synthetic não remove documentos históricos.
+
+## Documentação técnica e manual
+
+| Secção | Conteúdo |
+| --- | --- |
+| [Requisitos e contexto](docs/project/01-requisitos.md) | Matriz com a síntese da vaga SPMS e requisitos funcionais |
+| [Arquitetura e fluxos](docs/project/02-arquitetura.md) | Componentes, RAG, agente e workflow |
+| [Modelo de dados](docs/project/03-modelo-dados.md) | MER, chaves primárias, estrangeiras e integridade |
+| [Instalação](docs/project/04-instalacao.md) | Clone, dependências, configuração, bootstrap e diagnóstico |
+| [Manual](docs/project/05-manual.md) | UI, API REST e CLI |
+| [Base de dados](docs/project/06-base-dados.md) | psql e DBeaver opcional com utilizador leitor |
+| [Testes e entrevista](docs/project/07-testes.md) | Aceitação, regressões e conceitos fundamentais |
+
+A documentação Markdown é a fonte editável. A página web estática é gerada com `python scripts/build_docs.py` (Python 3 stdlib, apenas para manutenção da documentação; não necessário para executar a aplicação). Os diagramas SVG são gerados a partir dos DOT em docs/project/diagrams com Graphviz (opcional para manutenção).
+
+Consulte também [histórico das fases](CHANGELOG.md) e [Git](README_GIT.md). O historial de Git começa na versão consolidada, sem commits retroativos.
 
 ## Estado
-A fase 0 é um pacote de especificação e corpus, não um protótipo executável. O esquema SQL e os contratos ainda não foram implementados ou validados numa base PostgreSQL. Os casos de aceitação não foram executados. Não utilizar este pacote como evidência de construção e avaliação de agente de IA.
+
+Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B fornece instalação sintética e documentação; os testes de execução Docker e clone limpo ainda precisam ser feitos. Publicação remota segura e avaliação quantitativa ficam para as fases seguintes.
+
+## Segurança
+
+Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório. Os valores padrão são exclusivos da demo local e não devem ser ativados em publicação remota. Não exponha a API, PostgreSQL ou Ollama diretamente na Internet. O túnel seguro será preparado separadamente, incluindo a questão do timeout das chamadas de IA.

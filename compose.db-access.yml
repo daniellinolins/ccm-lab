@@ -1,0 +1,5 @@
+# Optional; do not use in remote deployment. PostgreSQL exposed only on loopback.
+services:
+  db:
+    ports:
+      - "127.0.0.1:55432:5432"

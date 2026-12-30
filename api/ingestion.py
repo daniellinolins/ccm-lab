@@ -69,11 +69,15 @@ def markdown_units(text):
         yield match.group(2).strip(), normalize(text[match.start():end])
 
 
-def load_manifest(root):
+def load_manifest(root, profile="full"):
+    if profile not in {"synthetic", "full"}:
+        raise ValueError("Invalid ingestion profile")
+    manifests = [("manifest.json", "synthetic")]
+    if profile == "full":
+        manifests.append(("manifest_historical.json", "historical"))
     entries = []
     seen = set()
-    for filename, expected_type in (("manifest.json", "synthetic"),
-                                    ("manifest_historical.json", "historical")):
+    for filename, expected_type in manifests:
         manifest = json.loads((root / "docs" / filename).read_text(encoding="utf-8-sig"))
         if not isinstance(manifest, list):
             raise ValueError(f"{filename}: expected a list")
@@ -138,9 +142,9 @@ def extract(entry, path):
     return digest, page_count, empty_pages, chunks
 
 
-def prepare(root):
+def prepare(root, profile="full"):
     prepared = []
-    for entry, path in load_manifest(root):
+    for entry, path in load_manifest(root, profile):
         digest, pages, empty, chunks = extract(entry, path)
         print(f"{entry['id']:16} v{entry['version']:5} "
               f"{entry['type']:10} pages={pages or '-'} empty={empty if empty is not None else '-'} "
@@ -213,8 +217,10 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--dry-run", action="store_true", help="Extract without connecting to the DB")
     group.add_argument("--ingest", action="store_true", help="Extract and persist")
+    parser.add_argument("--profile", choices=["full", "synthetic"], default="full",
+                        help="full requires the local PDF corpus; synthetic only reads manifest.json")
     args = parser.parse_args()
-    prepared = prepare(args.root)
+    prepared = prepare(args.root, args.profile)
     print(json.dumps({"versions": len(prepared), "chunks": sum(len(x[4]) for x in prepared),
                       "pdf_pages": sum(x[2] or 0 for x in prepared),
                       "empty_pdf_pages": sum(x[3] or 0 for x in prepared)}, ensure_ascii=False))

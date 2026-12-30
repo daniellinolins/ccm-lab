@@ -1,0 +1,18 @@
+digraph G {
+graph [rankdir=BT,bgcolor="transparent",pad=.2,nodesep=.28,ranksep=.48,splines=polyline];
+node [shape=record,style=filled,fillcolor="#edf5f5",color="#447a83",fontname="Arial",fontsize=11];
+edge [color="#577482",fontname="Arial",fontsize=9,arrowsize=.6];
+area [label="{area|PK code}"]; provider [label="{provider|PK id}"]; pa [label="{provider_area|PK/FK provider_id\lPK/FK area_code\l}"];
+cat [label="{service_catalog|PK/FK area_code\lPK service_code\l}"]; cycle [label="{cycle|PK id\lUQ service_month\l}"];
+auth [label="{authorisation|PK id\lFK provider_id\lFK área + serviço\l}"];
+invoice [label="{invoice|PK id\lFK ciclo, prestador + área\lpayload_sha256\l}"];
+line [label="{invoice_line|PK id\lFK fatura + área\lFK área + serviço\lUQ invoice + external_line_id\l}"];
+res [label="{conference_result|PK id\lFK line_id (UQ)\lFK rule_id (opcional)\l}"];
+rule [label="{policy_rule|PK id\lFK catálogo e versão\lcap_cents\l}"];
+dispute [label="{dispute|PK id\lFK result_id (UQ)\l}"];
+guide [label="{payment_guide|PK id\lFK invoice_id (UQ)\lFK ciclo e prestador\l}"];
+gr [label="{guide_result|PK/FK guide_id\lPK/FK result_id (UQ)\l}"];
+audit [label="{audit_event|PK id\lentity_id (texto, sem FK)\l}"];
+pa -> provider; pa -> area; cat -> area; auth -> provider; auth -> cat;
+invoice -> pa; invoice -> cycle; line -> invoice [label="N:1"]; line -> cat; res -> line [label="0..1:1"]; res -> rule; rule -> cat; dispute -> res [label="0..1:1"]; guide -> invoice; guide -> cycle; guide -> provider; gr -> guide; gr -> res [label="0..1:1"]; audit -> invoice [style=dashed,arrowhead=none,label="referência lógica"];
+}

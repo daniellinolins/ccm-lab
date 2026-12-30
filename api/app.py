@@ -1,8 +1,9 @@
 """CCM Lab: API de leitura local, com dados fictícios."""
 import hmac
 import os
+from pathlib import Path
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 import psycopg
 from psycopg.rows import dict_row
 
@@ -202,10 +203,28 @@ def lab_ui():
     return send_from_directory(app.static_folder, "index.html")
 
 
+# Only authored project documentation; never serve original corpus or arbitrary paths.
+DOCS_DIR = Path(__file__).resolve().parent / "docs" / "project"
+DOCS_ASSETS = {"index.html", "architecture.svg", "erd-business.svg", "erd-docs.svg", "flow.svg"}
+
+
+@app.get("/docs")
+@app.get("/docs/")
+def project_docs():
+    return send_from_directory(DOCS_DIR, "index.html")
+
+
+@app.get("/docs/<filename>")
+def project_doc_asset(filename):
+    if filename not in DOCS_ASSETS:
+        abort(404)
+    return send_from_directory(DOCS_DIR, filename)
+
+
 @app.after_request
 def ui_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path == "/" or request.path.startswith("/static/"):
+    if request.path in {"/", "/docs"} or request.path.startswith(("/static/", "/docs/")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; "
             "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
