@@ -78,7 +78,7 @@ async function health(){
 function changeTab(tab){
   state.tab=tab;document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!==tab);
   document.querySelectorAll(".nav").forEach(e=>{e.classList.toggle("active",e.dataset.tab===tab);if(e.dataset.tab===tab)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current");});
-  $("invoiceToolbar").hidden=["knowledge","catalog"].includes(tab);resetNotice();syncButtons();
+  $("invoiceToolbar").hidden=["knowledge","catalog","master"].includes(tab);resetNotice();syncButtons();
 }
 function resetWorkflow(){
   state.guide=null;state.dispute=null;
@@ -216,7 +216,7 @@ async function loadWorkflow(){
 }
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="catalog"&&$((remote?"public":"operator")+"Token").value.trim())catalogSearch();if(b.dataset.tab==="workflow"&&$((remote?"public":"operator")+"Token").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
 $("demoTokens").addEventListener("click",()=>{if(remote)return; $("publicToken").value="ccm-lab-local-demo";$("operatorToken").value="ccm-lab-operator-demo";$("approverToken").value="ccm-lab-approver-demo";run("A consultar faturas",async()=>{await loadList();await loadInvoice();});});
-$("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();invalidateCatalog("Tokens limpos. Introduza o token para consultar.");empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
+$("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();invalidateCatalog("Tokens limpos. Introduza o token para consultar.");if(typeof document.dispatchEvent==="function")document.dispatchEvent(new Event("ccm-tokens-cleared"));empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
 $("searchCatalog").addEventListener("click",catalogSearch);
 $("clearCatalog").addEventListener("click",()=>{Object.values(catalogFields).forEach(k=>$(k).value="");return catalogSearch();});
 $("prevCatalog").addEventListener("click",()=>run("A pesquisar faturas",()=>loadCatalog(state.catalogPage-1)));

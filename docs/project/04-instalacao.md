@@ -66,3 +66,12 @@ docker compose start
 ```
 
 401: confirmar o token da função e a configuração .env. 503: verificar banco, Ollama e downloads. Se a infraestrutura estiver correta mas a IA responder insufficient, consultar reason e evidências; não desativar guardrails. O primeiro carregamento pode ser lento. Não confundir stop com apagar volumes.
+
+
+## Atualização de instalação existente — 8.1B
+A migração 008_master_data.sql adiciona flags enabled aos serviços e autorizações; os registos existentes ficam ativos. Execute antes de reconstruir as imagens da fase 8.1B.
+```powershell
+docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
+docker compose --profile remote up -d --build api worker remote
+```
+O script setup.ps1 já aplica a migração num clone novo. Não apague volumes. Se já publicou a API remota, o grant de SELECT nas tabelas existentes cobre as novas colunas; não são necessários privilégios de escrita adicionais.

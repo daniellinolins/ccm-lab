@@ -94,7 +94,7 @@ class IngestionTests(unittest.TestCase):
 
     def test_phase1_unchanged(self):
         self.assertEqual(self.sql("SELECT count(*) FROM area"), [(6,)])
-        self.assertEqual(self.sql("SELECT count(*) FROM provider"), [(6,)])
+        self.assertEqual(self.sql("SELECT count(*) FROM provider WHERE id IN ('DEMO-FAR-01','DEMO-MCDT-01','DEMO-CRD-01','DEMO-TER-01','DEMO-DIA-01','DEMO-CCI-01')"), [(6,)])
         self.assertEqual(self.sql("SELECT count(*) FROM pg_extension WHERE extname='vector'"), [(1,)])
 
 

@@ -1,0 +1,3058 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CCM Lab API",
+    "version": "0.8.1b",
+    "description": "Laboratório fictício. Em remote, apenas operações x-remote=true e token de consulta."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Saúde",
+        "x-lab-role": "none",
+        "x-remote": true,
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/master/areas": {
+      "get": {
+        "summary": "Listar areas",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Area"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "has_next": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "page",
+                    "page_size",
+                    "has_next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/master/areas/{key}": {
+      "get": {
+        "summary": "Consultar areas",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FAR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Area"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "put": {
+        "summary": "Alterar areas",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FAR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Area"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Area"
+              },
+              "example": {
+                "code": "FAR",
+                "name": "Farmácias"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/providers": {
+      "get": {
+        "summary": "Listar providers",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FAR",
+                "MCDT",
+                "CRD",
+                "TER",
+                "DIA",
+                "CCI"
+              ]
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "has_next": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "page",
+                    "page_size",
+                    "has_next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar providers",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Resultado HTTP 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Provider"
+              },
+              "example": {
+                "id": "DEMO-EXEMPLO-01",
+                "name": "Prestador fictício",
+                "enabled": true,
+                "areas": [
+                  "FAR"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/providers/{key}": {
+      "get": {
+        "summary": "Consultar providers",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DEMO-FAR-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "put": {
+        "summary": "Alterar providers",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DEMO-FAR-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Provider"
+              },
+              "example": {
+                "id": "DEMO-EXEMPLO-01",
+                "name": "Prestador fictício",
+                "enabled": true,
+                "areas": [
+                  "FAR"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/services": {
+      "get": {
+        "summary": "Listar services",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FAR",
+                "MCDT",
+                "CRD",
+                "TER",
+                "DIA",
+                "CCI"
+              ]
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Service"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "has_next": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "page",
+                    "page_size",
+                    "has_next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar services",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Resultado HTTP 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Service"
+              },
+              "example": {
+                "area_code": "FAR",
+                "service_code": "DEMO-EXEMPLO-01",
+                "unit": "unidade",
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/services/{key}": {
+      "get": {
+        "summary": "Consultar services",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FAR~DEMO-MED-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "put": {
+        "summary": "Alterar services",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FAR~DEMO-MED-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Service"
+              },
+              "example": {
+                "area_code": "FAR",
+                "service_code": "DEMO-EXEMPLO-01",
+                "unit": "unidade",
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/authorisations": {
+      "get": {
+        "summary": "Listar authorisations",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FAR",
+                "MCDT",
+                "CRD",
+                "TER",
+                "DIA",
+                "CCI"
+              ]
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Authorisation"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "has_next": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "page",
+                    "page_size",
+                    "has_next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar authorisations",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Resultado HTTP 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Authorisation"
+              },
+              "example": {
+                "id": "AUTH-DEMO-EXEMPLO",
+                "provider_id": "DEMO-FAR-01",
+                "area_code": "FAR",
+                "service_code": "DEMO-MED-01",
+                "valid_from": "2027-01-01",
+                "valid_to": "2027-01-31",
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/authorisations/{key}": {
+      "get": {
+        "summary": "Consultar authorisations",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "AUTH-DEMO-FAR-2027"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "put": {
+        "summary": "Alterar authorisations",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "AUTH-DEMO-FAR-2027"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Authorisation"
+              },
+              "example": {
+                "id": "AUTH-DEMO-EXEMPLO",
+                "provider_id": "DEMO-FAR-01",
+                "area_code": "FAR",
+                "service_code": "DEMO-MED-01",
+                "valid_from": "2027-01-01",
+                "valid_to": "2027-01-31",
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/cycles": {
+      "get": {
+        "summary": "Listar cycles",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CycleRead"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "has_next": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "page",
+                    "page_size",
+                    "has_next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar cycles",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Resultado HTTP 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cycle"
+              },
+              "example": {
+                "id": "2030-01",
+                "status": "open"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master/cycles/{key}": {
+      "get": {
+        "summary": "Consultar cycles",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "put": {
+        "summary": "Alterar cycles",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cycle"
+              },
+              "example": {
+                "id": "2030-01",
+                "status": "open"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/areas": {
+      "get": {
+        "summary": "Áreas existentes",
+        "x-lab-role": "public",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/areas/{code}/services": {
+      "get": {
+        "summary": "Serviços por área",
+        "x-lab-role": "public",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FAR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/providers/{provider_id}": {
+      "get": {
+        "summary": "Prestador por ID",
+        "x-lab-role": "public",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DEMO-FAR-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/authorisations/{ref}": {
+      "get": {
+        "summary": "Autorização por ID",
+        "x-lab-role": "public",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "AUTH-DEMO-FAR-2027"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "summary": "Listagem anterior de faturas",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Receber fatura fictícia",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "201": {
+            "description": "Resultado HTTP 201"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Invoice"
+              },
+              "example": {
+                "id": "INV-DEMO-EXPLORER",
+                "provider_id": "DEMO-FAR-01",
+                "area_code": "FAR",
+                "cycle_id": "2027-01",
+                "channel": "api",
+                "lines": [
+                  {
+                    "id": "L1",
+                    "service_code": "DEMO-MED-01",
+                    "service_date": "2027-01-12",
+                    "quantity": 2,
+                    "claimed_unit_cents": 1600,
+                    "authorisation_ref": "AUTH-DEMO-FAR-2027",
+                    "support_ref": "DOC-DEMO-EXPLORER"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/catalog": {
+      "get": {
+        "summary": "Catálogo filtrado de faturas",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cycle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dispute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guide",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/cycles/{cycle_id}/conference": {
+      "post": {
+        "summary": "Conferir ciclo",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cycle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/results": {
+      "get": {
+        "summary": "Resultado da fatura",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/guide": {
+      "get": {
+        "summary": "Situação da guia",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/disputes": {
+      "get": {
+        "summary": "Contestações da fatura",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Abrir contestação",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "201": {
+            "description": "Resultado HTTP 201"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Dispute"
+              },
+              "example": {
+                "id": "DSP-DEMO-EXPLORER",
+                "line_id": "L1",
+                "reason": "Motivo fictício"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/audit": {
+      "get": {
+        "summary": "Auditoria da fatura",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/guide/approve": {
+      "post": {
+        "summary": "Aprovar guia simulada",
+        "x-lab-role": "approver",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "INV-DEMO-TEST-FAR27"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "201": {
+            "description": "Resultado HTTP 201"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              },
+              "example": {
+                "confirm": true,
+                "expected_total_cents": 2800,
+                "note": "Aprovação fictícia"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{dispute_id}": {
+      "get": {
+        "summary": "Consultar contestação",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DSP-DEMO-EXPLORER"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{dispute_id}/review": {
+      "post": {
+        "summary": "Iniciar revisão",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DSP-DEMO-EXPLORER"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/v1/disputes/{dispute_id}/decision": {
+      "post": {
+        "summary": "Decisão humana",
+        "x-lab-role": "approver",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DSP-DEMO-EXPLORER"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              },
+              "example": {
+                "confirm": true,
+                "decision": "maintain_result",
+                "note": "Revisão fictícia"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/knowledge": {
+      "post": {
+        "summary": "Enviar tarefa knowledge",
+        "x-lab-role": "public",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Resultado HTTP 202"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Knowledge"
+              },
+              "example": {
+                "question": "Qual o teto fictício do medicamento?",
+                "scope": "FAR",
+                "as_of": "2027-01-12"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/ask": {
+      "post": {
+        "summary": "Consulta síncrona knowledge",
+        "x-lab-role": "public",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Knowledge"
+              },
+              "example": {
+                "question": "Qual o teto fictício do medicamento?",
+                "scope": "FAR",
+                "as_of": "2027-01-12"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/agent": {
+      "post": {
+        "summary": "Enviar tarefa agent",
+        "x-lab-role": "operator",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Resultado HTTP 202"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Agent"
+              },
+              "example": {
+                "invoice_id": "INV-DEMO-TEST-FAR27",
+                "question": "Explique a regra aplicada."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent/ask": {
+      "post": {
+        "summary": "Consulta síncrona agent",
+        "x-lab-role": "operator",
+        "x-remote": false,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Agent"
+              },
+              "example": {
+                "invoice_id": "INV-DEMO-TEST-FAR27",
+                "question": "Explique a regra aplicada."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "summary": "Consultar tarefa (mesmo token da submissão)",
+        "x-lab-role": "job",
+        "x-remote": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "UUID-da-tarefa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado HTTP 200"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito de estado"
+          },
+          "429": {
+            "description": "Limite de IA"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Area": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "FAR",
+              "MCDT",
+              "CRD",
+              "TER",
+              "DIA",
+              "CCI"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Provider": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FAR",
+                "MCDT",
+                "CRD",
+                "TER",
+                "DIA",
+                "CCI"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "areas"
+        ],
+        "additionalProperties": false
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "area_code": {
+            "type": "string",
+            "enum": [
+              "FAR",
+              "MCDT",
+              "CRD",
+              "TER",
+              "DIA",
+              "CCI"
+            ]
+          },
+          "service_code": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "area_code",
+          "service_code",
+          "unit",
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "Authorisation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "area_code": {
+            "type": "string",
+            "enum": [
+              "FAR",
+              "MCDT",
+              "CRD",
+              "TER",
+              "DIA",
+              "CCI"
+            ]
+          },
+          "service_code": {
+            "type": "string"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "provider_id",
+          "area_code",
+          "service_code",
+          "valid_from",
+          "valid_to",
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "Cycle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "review",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "CycleRead": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "review",
+              "closed"
+            ]
+          },
+          "service_month": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "service_month"
+        ],
+        "additionalProperties": false
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "area_code": {
+            "type": "string",
+            "enum": [
+              "FAR",
+              "MCDT",
+              "CRD",
+              "TER",
+              "DIA",
+              "CCI"
+            ]
+          },
+          "cycle_id": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "api",
+              "portal",
+              "scan"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "service_code": {
+                  "type": "string"
+                },
+                "service_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "claimed_unit_cents": {
+                  "type": "integer"
+                },
+                "authorisation_ref": {
+                  "type": "string"
+                },
+                "support_ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "service_code",
+                "service_date",
+                "quantity",
+                "claimed_unit_cents"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "provider_id",
+          "area_code",
+          "cycle_id",
+          "channel",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "Knowledge": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "FAR",
+              "MCDT",
+              "CRD",
+              "TER",
+              "DIA",
+              "CCI",
+              "ALL"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "synthetic"
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "top_k": {
+            "type": "integer"
+          },
+          "include_common": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "question",
+          "scope",
+          "as_of"
+        ],
+        "additionalProperties": false
+      },
+      "Agent": {
+        "type": "object",
+        "properties": {
+          "invoice_id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "Dispute": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "line_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "Decision": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "maintain_result",
+              "review_required"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm",
+          "decision",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "expected_total_cents": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm",
+          "expected_total_cents",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

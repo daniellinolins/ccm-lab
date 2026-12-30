@@ -44,7 +44,7 @@ Consulte também [histórico das fases](CHANGELOG.md) e [Git](README_GIT.md). O 
 
 ## Estado
 
-Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B entregue e testada pelo operador. Fase 7.2A: túnel configurado pelo operador. Fase 7.2B: fila assíncrona e API remota de consulta testadas pelo operador; hostnames e health checks reportados OK. Fase 8: benchmark entregue, execução real e validação Docker pendentes. Consulte README_FASE8.md.
+Fases 1 a 6 passaram nos testes reportados pelo operador. Fase 7 entregue, validação visual no ambiente do operador pendente. Fase 7.1B entregue e testada pelo operador. Fase 7.2A: túnel configurado pelo operador. Fase 7.2B: fila assíncrona e API remota de consulta testadas pelo operador; hostnames e health checks reportados OK. Fase 8: benchmark validado com execução real pelo operador. Consulte README_FASE8.md.
 
 ## Segurança
 
@@ -57,3 +57,7 @@ Após instalar a Fase 8, execute `docker compose exec -T api python evaluate.py 
 
 ## Navegação e catálogo de faturas (Fase 8.1A)
 A interface agrupa as operações existentes num menu hierárquico e inclui o catálogo paginado de faturas com filtros, indicadores de contestação e guia, link ao GitHub e gráficos na avaliação da IA. Não é necessário reindexar documentos, repetir os testes do LLM ou aplicar migrações para esta fase. Consulte README_FASE8_1A.md.
+
+
+## Fase 8.1B — Gestão de dados mestres
+Cadastros de áreas fixas, prestadores, serviços, autorizações e ciclos com autocomplete e API REST, auditoria, ativação/desativação onde aplicável. Migração 008 obrigatória para instalações existentes; consulte README_FASE8_1B.md. Explorador OpenAPI em /api-reference e contrato em /openapi.json, sem serviços externos. Nenhuma escrita de dados mestres é permitida em modo remote.

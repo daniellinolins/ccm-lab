@@ -159,7 +159,12 @@ docker compose exec -T api python embeddings.py --status
 docker compose exec -T llm ollama list
 docker compose stop
 docker compose start</code></pre>
-<p>401: confirmar o token da função e a configuração .env. 503: verificar banco, Ollama e downloads. Se a infraestrutura estiver correta mas a IA responder insufficient, consultar reason e evidências; não desativar guardrails. O primeiro carregamento pode ser lento. Não confundir stop com apagar volumes.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<p>401: confirmar o token da função e a configuração .env. 503: verificar banco, Ollama e downloads. Se a infraestrutura estiver correta mas a IA responder insufficient, consultar reason e evidências; não desativar guardrails. O primeiro carregamento pode ser lento. Não confundir stop com apagar volumes.</p>
+<h3>Atualização de instalação existente — 8.1B</h3>
+<p>A migração 008_master_data.sql adiciona flags enabled aos serviços e autorizações; os registos existentes ficam ativos. Execute antes de reconstruir as imagens da fase 8.1B.</p>
+<pre><code>docker compose exec -T db psql -X -U ccm_lab -d ccm_lab -v ON_ERROR_STOP=1 -f /migrations/008_master_data.sql
+docker compose --profile remote up -d --build api worker remote</code></pre>
+<p>O script setup.ps1 já aplica a migração num clone novo. Não apague volumes. Se já publicou a API remota, o grant de SELECT nas tabelas existentes cobre as novas colunas; não são necessários privilégios de escrita adicionais.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="05-manual"><h2>Manual de utilização</h2>
 <h3>Interface web</h3>
 <ul>
@@ -239,7 +244,19 @@ docker compose exec -T api python agent.py --invoice-id INV-DEMO-TEST-FAR27 --qu
 <p>A API GET /api/v1/invoices/catalog aceita q, area, cycle, status, dispute, guide e page, todos opcionais; combina critérios por AND e devolve items, page, page_size e has_next. A autenticação usa os mesmos tokens e privilégios de leitura que a listagem anterior. Os valores de dispute são any, active, closed, none; os de guide são issued, none. A rota anterior GET /api/v1/invoices permanece compatível com os clientes existentes.</p>
 <h3>Representação monetária</h3>
 <p>Valores financeiros do protótipo são armazenados em cêntimos inteiros para evitar erros de arredondamento de ponto flutuante. A interface de consulta apresenta euros. Regras com percentagens ou frações monetárias adicionais exigiriam NUMERIC/Decimal e arredondamento explícito.</p>
-<p>O menu Qualidade e projeto liga à documentação, avaliação da IA e ao repositório GitHub (requer acesso ao repositório, se privado).</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<p>O menu Qualidade e projeto liga à documentação, avaliação da IA e ao repositório GitHub (requer acesso ao repositório, se privado).</p>
+<h3>Dados mestres (Fase 8.1B)</h3>
+<p>O menu Dados mestres apresenta as cinco entidades. Utilize o token de operador no ambiente administrativo ou o token de consulta no ambiente remoto. Pesquise pelo código/nome, escolha Editar ou Novo registo. O formulário de autorização sugere áreas, prestadores e serviços através de autocomplete ligado à API, filtrando os relacionamentos pela área selecionada. Selecione os códigos sugeridos; o backend valida os dados novamente. A associação de um prestador a uma ou mais das seis áreas usa uma lista de seleção curta.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Cadastro</th><th scope="col">Operações permitidas</th></tr></thead><tbody>
+<tr><td>Áreas</td><td>Consultar e editar descrição dos seis domínios existentes.</td></tr>
+<tr><td>Prestadores</td><td>Criar, alterar nome, ativar/desativar, adicionar áreas. Não remover associações existentes.</td></tr>
+<tr><td>Serviços</td><td>Criar, editar unidade quando não usada, ativar/desativar. Não alterar código/área.</td></tr>
+<tr><td>Autorizações</td><td>Criar, alterar vínculos/vigência quando não usada, ativar/desativar.</td></tr>
+<tr><td>Ciclos</td><td>Criar competência aberta e alterar estado somente em ciclo sem faturas; fechamento definitivo.</td></tr>
+</tbody></table></div>
+<p>Não existe exclusão física. As alterações são auditadas na mesma transação. Não inclua dados pessoais ou dados reais. O serviço desativado não é aceito em novas faturas; uma fatura anteriormente recebida mantém o serviço aceito. A autorização desativada é considerada inválida na futura conferência de linhas pendentes. Resultados já calculados não são refeitos. Serviços novos sem regra executável ficam em revisão manual mesmo que exista documentação RAG.</p>
+<h3>Referência da API</h3>
+<p>Abra Qualidade e projeto &gt; Referência da API. O explorador local usa a especificação OpenAPI 3.0.3 em /openapi.json e permite selecionar método/rota, preencher parâmetros, corpo JSON e token, e visualizar resposta HTTP. A execução de escrita exige confirmação explícita, além das permissões no servidor. No modo remoto a interface só oferece operações autorizadas (consulta e envio de tarefas de IA). A especificação pode ser importada em Swagger UI/Postman; não incluímos a biblioteca Swagger UI nem dependências externas. Os contratos de resposta de fluxos antigos são apresentados de forma resumida; os de dados mestres têm schemas explícitos.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="06-base-dados"><h2>Acesso à base de dados</h2>
 <p>O banco PostgreSQL fica na rede interna do Docker. Existem duas opções locais; a primeira não exige instalar nenhum cliente adicional.</p>
 <h3>psql dentro do container</h3>

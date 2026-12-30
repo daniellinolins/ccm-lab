@@ -106,3 +106,20 @@ A API GET /api/v1/invoices/catalog aceita q, area, cycle, status, dispute, guide
 Valores financeiros do protótipo são armazenados em cêntimos inteiros para evitar erros de arredondamento de ponto flutuante. A interface de consulta apresenta euros. Regras com percentagens ou frações monetárias adicionais exigiriam NUMERIC/Decimal e arredondamento explícito.
 
 O menu Qualidade e projeto liga à documentação, avaliação da IA e ao repositório GitHub (requer acesso ao repositório, se privado).
+
+
+## Dados mestres (Fase 8.1B)
+O menu Dados mestres apresenta as cinco entidades. Utilize o token de operador no ambiente administrativo ou o token de consulta no ambiente remoto. Pesquise pelo código/nome, escolha Editar ou Novo registo. O formulário de autorização sugere áreas, prestadores e serviços através de autocomplete ligado à API, filtrando os relacionamentos pela área selecionada. Selecione os códigos sugeridos; o backend valida os dados novamente. A associação de um prestador a uma ou mais das seis áreas usa uma lista de seleção curta.
+
+| Cadastro | Operações permitidas |
+| --- | --- |
+| Áreas | Consultar e editar descrição dos seis domínios existentes. |
+| Prestadores | Criar, alterar nome, ativar/desativar, adicionar áreas. Não remover associações existentes. |
+| Serviços | Criar, editar unidade quando não usada, ativar/desativar. Não alterar código/área. |
+| Autorizações | Criar, alterar vínculos/vigência quando não usada, ativar/desativar. |
+| Ciclos | Criar competência aberta e alterar estado somente em ciclo sem faturas; fechamento definitivo. |
+
+Não existe exclusão física. As alterações são auditadas na mesma transação. Não inclua dados pessoais ou dados reais. O serviço desativado não é aceito em novas faturas; uma fatura anteriormente recebida mantém o serviço aceito. A autorização desativada é considerada inválida na futura conferência de linhas pendentes. Resultados já calculados não são refeitos. Serviços novos sem regra executável ficam em revisão manual mesmo que exista documentação RAG.
+
+## Referência da API
+Abra Qualidade e projeto > Referência da API. O explorador local usa a especificação OpenAPI 3.0.3 em /openapi.json e permite selecionar método/rota, preencher parâmetros, corpo JSON e token, e visualizar resposta HTTP. A execução de escrita exige confirmação explícita, além das permissões no servidor. No modo remoto a interface só oferece operações autorizadas (consulta e envio de tarefas de IA). A especificação pode ser importada em Swagger UI/Postman; não incluímos a biblioteca Swagger UI nem dependências externas. Os contratos de resposta de fluxos antigos são apresentados de forma resumida; os de dados mestres têm schemas explícitos.

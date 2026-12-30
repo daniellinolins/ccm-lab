@@ -6,6 +6,7 @@
   <title>CCM Lab — Conferência e IA</title>
   <link rel="stylesheet" href="/static/style.css">
   <script defer src="/static/app.js"></script>
+  <script defer src="/static/master-ui.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -15,6 +16,13 @@
   <div class="layout">
     <aside class="sidebar">
       <nav class="grouped-nav" aria-label="Secções">
+        <details class="nav-group" open><summary>Dados mestres</summary>
+          <button class="master-nav" data-entity="areas">Áreas de prestação</button>
+          <button class="master-nav" data-entity="providers">Prestadores</button>
+          <button class="master-nav" data-entity="services">Catálogo de serviços</button>
+          <button class="master-nav" data-entity="authorisations">Autorizações</button>
+          <button class="master-nav" data-entity="cycles">Ciclos</button>
+        </details>
         <details class="nav-group" open><summary>Operações</summary>
           <button class="nav active" data-tab="conference" aria-current="page"><span class="navglyph">▤</span> Conferência</button>
           <button class="nav" data-tab="catalog"><span class="navglyph">☷</span> Faturas e filtros</button>
@@ -25,6 +33,7 @@
           <button class="nav" data-tab="agent"><span class="navglyph">◇</span> Agente financeiro</button>
         </details>
         <details class="nav-group" open><summary>Qualidade e projeto</summary>
+          <a class="doc-nav" href="/api-reference" target="_blank" rel="noopener"><span class="navglyph">⌘</span> Referência da API</a>
           <a class="doc-nav" href="/evaluation" target="_blank" rel="noopener"><span class="navglyph">▤</span> Avaliação da IA</a>
           <a class="doc-nav" href="/docs" target="_blank" rel="noopener"><span class="navglyph">▧</span> Documentação</a>
           <a class="doc-nav" href="https://github.com/daniellinolins/ccm-lab" target="_blank" rel="noopener noreferrer"><span class="navglyph">↗</span> GitHub</a>
@@ -68,6 +77,20 @@
         <details class="raw"><summary>Resposta JSON da fatura</summary><pre id="invoiceRaw">—</pre></details>
       </section>
 
+      <section id="master" class="view" hidden>
+        <div class="pagehead"><div><h1 id="masterTitle">Dados mestres</h1><p id="masterHint">Consulta e gestão de dados fictícios.</p></div><span class="pill neutral" id="masterMode">Cadastro</span></div>
+        <section class="panel">
+          <div class="toolbar"><div class="toolbar-field long"><label for="masterQ">Pesquisar por código ou nome</label><input id="masterQ" maxlength="120"></div>
+            <button id="masterSearch">Pesquisar</button><button id="masterNew" class="secondary local-only">Novo registo</button></div>
+          <div id="masterOutput" aria-live="polite" class="empty compact">Introduza o token e clique Pesquisar.</div>
+          <div class="actions catalog-pages"><button id="masterPrev" class="secondary" disabled>Anterior</button><span id="masterPage">Página 1</span><button id="masterNext" class="secondary" disabled>Seguinte</button></div>
+        </section>
+        <section class="panel" id="masterEditor" hidden>
+          <h2 id="masterEditorTitle">Registo</h2><p id="masterEditorHint"></p>
+          <div id="masterFields" class="master-fields"></div>
+          <div class="actions"><button id="masterSave" class="local-only">Guardar</button><button id="masterCancel" class="secondary">Fechar</button></div>
+        </section>
+      </section>
       <section id="catalog" class="view" hidden>
         <div class="pagehead"><div><h1>Faturas e filtros</h1><p>Localize prestações, contestações e guias emitidas sem consultar cada fatura.</p></div><span class="pill neutral">Consulta</span></div>
         <section class="panel">

@@ -28,7 +28,7 @@ def matches(supplied,token):
     return bool(token) and hmac.compare_digest(supplied.encode("utf-8"),f"Bearer {token}".encode("utf-8"))
 
 # Explicit endpoints, not Host or client headers, determine the remote permissions.
-REMOTE_READ = {"areas","services","provider","authorisation","invoice_index",
+REMOTE_READ = {"areas","services","provider","authorisation","invoice_index","master_list","master_detail",
                "invoice_catalog","get_invoice_results","invoice_disputes","invoice_audit","read_dispute","preview_invoice_guide","job_status"}
 REMOTE_POST = {"submit_knowledge","submit_agent"}
 
@@ -66,7 +66,7 @@ def authenticate():
     operator_route = (path == "/api/v1/invoices" or path.startswith("/api/v1/invoices/")
                       or path == "/api/v1/cycles" or path.startswith("/api/v1/cycles/")
                       or request.endpoint in {"agent_ask","submit_agent"}
-                      or path.startswith("/api/v1/disputes/"))
+                      or path.startswith("/api/v1/disputes/") or path.startswith("/api/v1/master/"))
     approver_route = (request.method == "POST" and
                       ((path.startswith("/api/v1/invoices/") and path.endswith("/guide/approve"))
                        or (path.startswith("/api/v1/disputes/") and path.endswith("/decision"))))
@@ -287,10 +287,18 @@ def evaluation_report(stage):
         abort(404)
     return send_from_directory(EVAL_REPORTS, stage + ".json", mimetype="application/json")
 
+@app.get("/api-reference")
+def api_reference():
+    return send_from_directory(app.static_folder,"api-reference.html")
+
+@app.get("/openapi.json")
+def openapi_spec():
+    return send_from_directory(app.static_folder,"openapi.json",mimetype="application/json")
+
 @app.after_request
 def ui_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path in {"/", "/docs", "/evaluation"} or request.path.startswith(("/static/", "/docs/", "/evaluation/")):
+    if request.path in {"/", "/docs", "/evaluation", "/api-reference", "/openapi.json"} or request.path.startswith(("/static/", "/docs/", "/evaluation/")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; "
             "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
@@ -300,6 +308,26 @@ def ui_security_headers(response):
         response.headers["Cache-Control"] = "no-store"
     return response
 
+
+@app.get("/api/v1/master/<entity>")
+def master_list(entity):
+    from master import list_rows
+    return jsonify(list_rows(entity,request.args,query))
+
+@app.get("/api/v1/master/<entity>/<key>")
+def master_detail(entity,key):
+    from master import get_row
+    return jsonify(get_row(entity,key,query))
+
+@app.post("/api/v1/master/<entity>")
+def master_create(entity):
+    from master import save
+    return jsonify(save(entity,request.get_json(silent=True),True)),201
+
+@app.put("/api/v1/master/<entity>/<key>")
+def master_update(entity,key):
+    from master import save
+    return jsonify(save(entity,request.get_json(silent=True),False,key))
 
 @app.get("/api/v1/invoices")
 def invoice_index():

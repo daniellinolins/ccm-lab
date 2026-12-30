@@ -126,6 +126,7 @@ def receive_invoice(body):
     inv=data["id"]
     with connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)",(202709,))
             cycle_status=lock_cycle(cur,data["cycle_id"])
             # Claim the identifier under a DB unique constraint, without overwriting existing data.
             cur.execute("SELECT payload_sha256,status FROM invoice WHERE id=%s",(inv,))
@@ -141,10 +142,13 @@ def receive_invoice(body):
             if not cur.fetchone():
                 raise BusinessError("provider_not_enabled_for_area",400)
             for line in data["lines"]:
-                cur.execute("SELECT 1 FROM service_catalog WHERE area_code=%s AND service_code=%s",
+                cur.execute("SELECT enabled FROM service_catalog WHERE area_code=%s AND service_code=%s",
                             (data["area_code"],line["service_code"]))
-                if not cur.fetchone():
+                service=cur.fetchone()
+                if not service:
                     raise BusinessError("service_not_in_area")
+                if not service["enabled"]:
+                    raise BusinessError("service_disabled",409)
             cur.execute("""INSERT INTO invoice(id,provider_id,area_code,cycle_id,channel,status,payload_sha256)
                 VALUES (%s,%s,%s,%s,%s,'received',%s) ON CONFLICT (id) DO NOTHING RETURNING id""",
                 (inv,data["provider_id"],data["area_code"],data["cycle_id"],data["channel"],digest))
@@ -170,6 +174,7 @@ def confer_cycle(cycle_id):
     from psycopg.rows import dict_row
     with connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)",(202709,))
             if lock_cycle(cur,cycle_id)!="open":
                 raise BusinessError("cycle_not_open",409)
             cur.execute("""SELECT l.*,i.provider_id,p.enabled FROM invoice_line l
@@ -190,7 +195,7 @@ def confer_cycle(cycle_id):
                 rules=cur.fetchall()
                 rule=rules[0] if len(rules)==1 else None
                 cur.execute("""SELECT 1 FROM authorisation WHERE id=%s AND provider_id=%s
-                    AND area_code=%s AND service_code=%s AND valid_from<=%s AND valid_to>=%s""",
+                    AND area_code=%s AND service_code=%s AND enabled AND valid_from<=%s AND valid_to>=%s""",
                     (line["authorisation_ref"],line["provider_id"],line["area_code"],
                      line["service_code"],line["service_date"],line["service_date"]))
                 authorised=bool(cur.fetchone())

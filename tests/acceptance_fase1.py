@@ -39,14 +39,13 @@ class Phase1Tests(unittest.TestCase):
             with self.subTest(area=area):
                 status, body = get(f"/api/v1/areas/{area}/services")
                 self.assertEqual(status, 200)
-                self.assertEqual(len(body), 1)
-                self.assertEqual(body[0]["area_code"], area)
-                self.assertEqual(body[0]["service_code"], service)
+                self.assertTrue(all(row["area_code"] == area for row in body))
+                self.assertEqual(sum(row["service_code"] == service for row in body), 1)
 
     def test_provider(self):
         status, body = get("/api/v1/providers/DEMO-FAR-01")
         self.assertEqual(status, 200)
-        self.assertEqual(body["areas"], ["FAR"])
+        self.assertIn("FAR", body["areas"])
         self.assertTrue(body["enabled"])
 
     def test_authorisation(self):

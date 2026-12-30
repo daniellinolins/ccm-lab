@@ -1,6 +1,11 @@
 # Changelog
 
-## Fase 8.1A — navegação, catálogo e gráficos (entregue; validação Docker pendente)
+## Fase 8.1B — cadastros e OpenAPI (entregue; validação Docker pendente)
+- Dados mestres: cinco entidades, pesquisa/paginação, formulários, autocomplete, controlo de relações e auditoria.
+- Migração 008 com flags de serviço/autorização; áreas continuam fixas, documentos e regras financeiras não são alterados por CRUD.
+- OpenAPI 3.0.3 e explorador nativo. Acesso remoto de leitura, sem novos privilégios de escrita.
+
+## Fase 8.1A — navegação, catálogo e gráficos (validada pelo operador)
 - Menu agrupado, link GitHub, catálogo paginado de faturas com filtros e indicadores de contestações/guias.
 - Gráficos de avaliação derivados dos relatórios existentes, sem alterar a avaliação nem as permissões de escrita.
 - Testes de UI simulados e nova aceitação HTTP de consulta, sem LLM ou alterações SQL.
