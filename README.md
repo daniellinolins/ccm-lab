@@ -53,3 +53,7 @@ Não inclua credenciais reais, PDFs originais, dumps ou modelos no repositório.
 ## Avaliação da IA
 
 Após instalar a Fase 8, execute `docker compose exec -T api python evaluate.py --stage retrieval` e, sem jobs de IA concorrentes, `docker compose exec -T api python evaluate.py --stage live`. Consulte os resultados em http://localhost:8097/evaluation ou no hostname de avaliação protegido.
+
+
+## Navegação e catálogo de faturas (Fase 8.1A)
+A interface agrupa as operações existentes num menu hierárquico e inclui o catálogo paginado de faturas com filtros, indicadores de contestação e guia, link ao GitHub e gráficos na avaliação da IA. Não é necessário reindexar documentos, repetir os testes do LLM ou aplicar migrações para esta fase. Consulte README_FASE8_1A.md.

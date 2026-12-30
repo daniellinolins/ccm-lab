@@ -45,3 +45,7 @@ A etapa live pode levar vários minutos em CPU. RAG e agente usam os modelos rea
 Abra /evaluation na interface local ou remota. Os relatórios JSON são gerados no host em evaluation/reports e substituídos atomicamente ao final de cada etapa. A API remote recebe apenas acesso de leitura a essa pasta. Não existe endpoint de execução da avaliação. Um relatório ausente indica ainda não executado. O SHA-256 identifica a versão exata do conjunto e o horário identifica a última execução concluída de cada etapa. Se o corpus, modelo, instruções ou dataset mudar, volte a executar ambos; o resultado anterior não é uma garantia sobre a versão atual.
 
 Os relatórios ficam fora do Git por padrão para evitar misturar resultados locais e código. Para apresentar evidências, reveja os JSON e exporte apenas os agregados pretendidos na documentação ou no material de entrevista. A página só é acessível remotamente sob a proteção do Cloudflare Access, tal como a documentação.
+
+
+## Gráficos (Fase 8.1A)
+A página apresenta gráficos de barras de recuperação textual/semântica, latência, critérios automáticos e tempo por cenário. Os gráficos são alimentados pelos mesmos relatórios JSON que as tabelas, sem valores fixos ou dependências externas. As barras de qualidade usam escala de 0 a 100%; latências têm escala relativa ao maior tempo do grupo. Os denominadores dos indicadores integrados são apresentados junto à percentagem, e casos não aplicáveis são N/A. A ausência de relatório continua explicitamente indicada. As tabelas preservam os valores exatos.

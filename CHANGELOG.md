@@ -1,6 +1,11 @@
 # Changelog
 
-## Fase 8 — avaliação (entregue; validação no Docker pendente)
+## Fase 8.1A — navegação, catálogo e gráficos (entregue; validação Docker pendente)
+- Menu agrupado, link GitHub, catálogo paginado de faturas com filtros e indicadores de contestações/guias.
+- Gráficos de avaliação derivados dos relatórios existentes, sem alterar a avaliação nem as permissões de escrita.
+- Testes de UI simulados e nova aceitação HTTP de consulta, sem LLM ou alterações SQL.
+
+## Fase 8 — avaliação (validada pelo operador)
 - Benchmark sintético versionado: retrieval textual e semântico, RAG, conflito, abstenção, acesso e Tool Calling.
 - Relatórios locais e página de avaliação somente de leitura, com métricas e latências reais; nenhuma alteração no motor financeiro ou nas migrações.
 - Atualização da documentação para os hostnames separados. Saúde e abertura das duas URLs reportadas pelo operador; políticas de Access não verificadas independentemente.

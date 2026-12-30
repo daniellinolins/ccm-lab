@@ -1,6 +1,7 @@
 """CCM Lab: API de leitura local, com dados fictícios."""
 import hmac
 import os
+import re
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_from_directory
@@ -28,7 +29,7 @@ def matches(supplied,token):
 
 # Explicit endpoints, not Host or client headers, determine the remote permissions.
 REMOTE_READ = {"areas","services","provider","authorisation","invoice_index",
-               "get_invoice_results","invoice_disputes","invoice_audit","read_dispute","preview_invoice_guide","job_status"}
+               "invoice_catalog","get_invoice_results","invoice_disputes","invoice_audit","read_dispute","preview_invoice_guide","job_status"}
 REMOTE_POST = {"submit_knowledge","submit_agent"}
 
 
@@ -304,6 +305,54 @@ def ui_security_headers(response):
 def invoice_index():
     return jsonify(query("""SELECT id,cycle_id,provider_id,area_code,status
                              FROM invoice ORDER BY cycle_id DESC,id LIMIT 100"""))
+
+
+@app.get("/api/v1/invoices/catalog")
+def invoice_catalog():
+    """Filtered, paginated read-only list. No per-invoice API requests."""
+    args = request.args
+    allowed = {"q", "area", "cycle", "status", "dispute", "guide", "page"}
+    if set(args) - allowed or any(len(args.getlist(k)) != 1 for k in args):
+        return jsonify(error="invalid_filter"), 400
+    q, area, cycle, status, dispute, guide = (args.get(k, "").strip() for k in
+                                             ("q","area","cycle","status","dispute","guide"))
+    page = args.get("page", "1")
+    if (len(q)>80 or any(ord(c)<32 for c in q) or (area and not re.fullmatch(r"[A-Z0-9_-]{1,20}",area))
+        or (cycle and not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])",cycle))
+        or status not in {"","received","validated","manual_review"}
+        or dispute not in {"","any","active","closed","none"}
+        or guide not in {"","issued","none"}
+        or not re.fullmatch(r"[1-9][0-9]{0,3}",page)):
+        return jsonify(error="invalid_filter"), 400
+    page = int(page)
+    conditions, params = [], []
+    for value, column in ((area,"area_code"),(cycle,"cycle_id"),(status,"status")):
+        if value:
+            conditions.append(column+"=%s")
+            params.append(value)
+    if q:
+        conditions.append("(strpos(lower(id),lower(%s))>0 OR strpos(lower(provider_id),lower(%s))>0)")
+        params.extend([q,q])
+    if dispute:
+        conditions.append({"any":"dispute_count>0","active":"active_dispute_count>0",
+                           "closed":"dispute_count>0 AND active_dispute_count=0","none":"dispute_count=0"}[dispute])
+    if guide:
+        conditions.append("guide_issued" if guide=="issued" else "NOT guide_issued")
+    where = " AND ".join("("+c+")" for c in conditions) or "TRUE"
+    rows = query(f"""WITH dispute_summary AS (
+        SELECT l.invoice_id, count(*) AS dispute_count,
+               count(*) FILTER (WHERE d.status IN ('open','review')) AS active_dispute_count
+        FROM dispute d JOIN conference_result r ON r.id=d.result_id
+        JOIN invoice_line l ON l.id=r.line_id GROUP BY l.invoice_id
+    ), summary AS (
+        SELECT i.id,i.cycle_id,i.provider_id,i.area_code,i.status,
+               COALESCE(d.dispute_count,0) AS dispute_count,
+               COALESCE(d.active_dispute_count,0) AS active_dispute_count,
+               EXISTS(SELECT 1 FROM payment_guide g WHERE g.invoice_id=i.id) AS guide_issued
+        FROM invoice i LEFT JOIN dispute_summary d ON d.invoice_id=i.id
+    ) SELECT * FROM summary WHERE {where}
+      ORDER BY cycle_id DESC,id LIMIT %s OFFSET %s""", (*params,26,(page-1)*25))
+    return jsonify(items=rows[:25], page=page, page_size=25, has_next=len(rows)>25 and page<9999)
 
 
 @app.get("/api/v1/invoices/<invoice_id>/disputes")

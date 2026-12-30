@@ -93,3 +93,16 @@ docker compose exec -T api python agent.py --invoice-id INV-DEMO-TEST-FAR27 --qu
 ```
 
 Analyst é uma capacidade do operador local, não uma função que possa ser solicitada pela API pública. As instruções de CLI não são uma forma de acesso de visitantes remotos.
+
+
+## Catálogo de faturas e navegação (Fase 8.1A)
+O menu lateral agrupa operações, inteligência artificial e qualidade/projeto. Em Faturas e filtros, informe o token de operador (local) ou de consulta (remoto), filtre por identificação da fatura/prestador, área, ciclo, estado, contestação e guia emitida. Os filtros são combinados e executados no servidor; a listagem apresenta 25 resultados por página. Os atalhos Consultar e Workflow abrem a fatura selecionada no painel correspondente.
+
+O contador de contestações apresenta o total e o número de contestações abertas ou em revisão. Todas concluídas significa que existe pelo menos uma contestação e nenhuma está aberta/em revisão. Guia não emitida não significa que a fatura seja elegível; a avaliação de elegibilidade permanece no workflow. Nenhuma operação de escrita foi adicionada ao modo remoto.
+
+A API GET /api/v1/invoices/catalog aceita q, area, cycle, status, dispute, guide e page, todos opcionais; combina critérios por AND e devolve items, page, page_size e has_next. A autenticação usa os mesmos tokens e privilégios de leitura que a listagem anterior. Os valores de dispute são any, active, closed, none; os de guide são issued, none. A rota anterior GET /api/v1/invoices permanece compatível com os clientes existentes.
+
+## Representação monetária
+Valores financeiros do protótipo são armazenados em cêntimos inteiros para evitar erros de arredondamento de ponto flutuante. A interface de consulta apresenta euros. Regras com percentagens ou frações monetárias adicionais exigiriam NUMERIC/Decimal e arredondamento explícito.
+
+O menu Qualidade e projeto liga à documentação, avaliação da IA e ao repositório GitHub (requer acesso ao repositório, se privado).

@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const remote = !!$("remoteMode");
-const state = {tab:"conference", busy:false, invoice:null, guide:null, dispute:null, timer:null};
+const state = {tab:"conference", busy:false, invoice:null, guide:null, dispute:null, timer:null,catalogPage:1,catalogNext:false,catalogLoaded:false,catalogFilters:{}};
 const labels = {
   validated:"Validada", received:"Recebida", pending:"Pendente", manual_review:"Revisão manual",
   grounded:"Fundamentada", insufficient:"Evidência insuficiente", conflict:"Fontes divergentes", denied:"Negado",
@@ -44,6 +44,8 @@ function syncButtons(){
   $("approveGuide").disabled=!(valid&&state.guide?.status==="ready"&&$("guideConfirm").checked&&$("guideNote").value.trim());
   $("openDispute").disabled=!(valid&&$("disputeLine").value);
   $("loadDispute").disabled=!(valid&&$("disputeList").value);
+  $("prevCatalog").disabled=!state.catalogLoaded||state.catalogPage<=1;
+  $("nextCatalog").disabled=!state.catalogLoaded||!state.catalogNext;
 }
 async function run(message,fn){
   if(state.busy)return;
@@ -76,7 +78,7 @@ async function health(){
 function changeTab(tab){
   state.tab=tab;document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!==tab);
   document.querySelectorAll(".nav").forEach(e=>{e.classList.toggle("active",e.dataset.tab===tab);if(e.dataset.tab===tab)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current");});
-  $("invoiceToolbar").hidden=tab==="knowledge";resetNotice();syncButtons();
+  $("invoiceToolbar").hidden=["knowledge","catalog"].includes(tab);resetNotice();syncButtons();
 }
 function resetWorkflow(){
   state.guide=null;state.dispute=null;
@@ -98,6 +100,48 @@ async function loadList(){
   rows.forEach(r=>select.append(new Option(r.id+" · "+r.cycle_id,r.id)));
   if(rows.some(r=>r.id===id()))select.value=id();
 }
+const catalogFields={q:"filterQ",area:"filterArea",cycle:"filterCycle",status:"filterStatus",dispute:"filterDispute",guide:"filterGuide"};
+function invalidateCatalog(message="Filtros alterados. Clique Pesquisar."){
+  state.catalogLoaded=false;state.catalogPage=1;state.catalogNext=false;state.catalogFilters={};
+  empty($("catalogOutput"),message);$("catalogPage").textContent="Página 1";syncButtons();
+}
+async function loadCatalog(page=1, fresh=false){
+  if(fresh){
+    state.catalogFilters=Object.fromEntries(Object.entries(catalogFields).map(([k,v])=>[k,$(v).value.trim()]).filter(([,v])=>v));
+  }
+  const filters=Object.entries(state.catalogFilters).map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v));
+  filters.push("page="+page);
+  state.catalogLoaded=false;state.catalogNext=false;
+  empty($("catalogOutput"),"A consultar faturas…");
+  try{
+    const data=await api("/invoices/catalog?"+filters.join("&"));
+    state.catalogLoaded=true;state.catalogPage=data.page;state.catalogNext=data.has_next;
+    $("catalogPage").textContent="Página "+data.page+" · "+data.items.length+" faturas";
+    const e=box($("catalogOutput"));
+    if(!data.items.length){empty(e,"Nenhuma fatura corresponde aos filtros.");return;}
+    const action=(item,tab,name)=>{
+      const b=element("button",name,"secondary");
+      b.addEventListener("click",()=>run("A consultar fatura",async()=>{
+        $("invoiceId").value=item.id;changeTab(tab);await loadInvoice();
+      }));
+      return b;
+    };
+    e.append(table(["Fatura","Prestador","Área","Ciclo","Estado","Contestações","Guia","Ações"],
+      data.items.map(item=>{
+        const actions=element("div",null,"catalog-actions");
+        actions.append(action(item,"conference","Consultar"),action(item,"workflow","Workflow"));
+        const dispute=element("span",item.dispute_count===0?"Sem contestação":
+          item.active_dispute_count>0?item.dispute_count+" · "+item.active_dispute_count+" ativa(s)":
+          item.dispute_count+" · concluída(s)","pill "+(item.active_dispute_count>0?"warn":"neutral"));
+        const guide=element("span",item.guide_issued?"Emitida":"Não emitida","pill "+(item.guide_issued?"good":"neutral"));
+        return [item.id,item.provider_id,item.area_code,item.cycle_id,pill(item.status),dispute,guide,actions];
+      })));
+  }catch(err){
+    invalidateCatalog("Não foi possível consultar a lista. Verifique o token e tente novamente.");
+    throw err;
+  }
+}
+function catalogSearch(){return run("A pesquisar faturas",()=>loadCatalog(1,true));}
 function renderInvoice(data){
   state.invoice=data;const inv=data.invoice;const e=box($("invoiceSummary"));
   e.append(element("div",inv.id+"  ·  "+inv.area_code+"  ·  "+inv.provider_id+"  ·  "+inv.cycle_id,"summary-head"),metrics(data.totals));
@@ -170,9 +214,15 @@ async function loadWorkflow(){
   if(audit.length)a.append(table(["Data","Perfil","Ação","Entidade"],audit.map(v=>[v.created_at,v.actor,v.action,v.entity_id])));else empty(a,"Nenhum evento encontrado.");
   $("workflowRaw").textContent=JSON.stringify({guide:g,disputes,audit},null,2);
 }
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="workflow"&&$((remote?"public":"operator")+"Token").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="catalog"&&$((remote?"public":"operator")+"Token").value.trim())catalogSearch();if(b.dataset.tab==="workflow"&&$((remote?"public":"operator")+"Token").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
 $("demoTokens").addEventListener("click",()=>{if(remote)return; $("publicToken").value="ccm-lab-local-demo";$("operatorToken").value="ccm-lab-operator-demo";$("approverToken").value="ccm-lab-approver-demo";run("A consultar faturas",async()=>{await loadList();await loadInvoice();});});
-$("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
+$("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();invalidateCatalog("Tokens limpos. Introduza o token para consultar.");empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
+$("searchCatalog").addEventListener("click",catalogSearch);
+$("clearCatalog").addEventListener("click",()=>{Object.values(catalogFields).forEach(k=>$(k).value="");return catalogSearch();});
+$("prevCatalog").addEventListener("click",()=>run("A pesquisar faturas",()=>loadCatalog(state.catalogPage-1)));
+$("nextCatalog").addEventListener("click",()=>run("A pesquisar faturas",()=>loadCatalog(state.catalogPage+1)));
+Object.values(catalogFields).forEach(k=>$(k).addEventListener("input",()=>invalidateCatalog()));
+["operatorToken","publicToken"].forEach(k=>$(k).addEventListener("input",()=>invalidateCatalog("Token alterado. Clique Pesquisar.")));
 $("reloadList").addEventListener("click",()=>run("A listar faturas",loadList));
 $("invoiceList").addEventListener("change",()=>{if($("invoiceList").value){$("invoiceId").value=$("invoiceList").value;run("A consultar fatura",loadInvoice);}});
 $("invoiceId").addEventListener("input",()=>{resetInvoice();syncButtons();});

@@ -14,13 +14,21 @@
   </header>
   <div class="layout">
     <aside class="sidebar">
-      <nav aria-label="Secções">
-        <button class="nav active" data-tab="conference" aria-current="page"><span class="navglyph">▤</span> Conferência</button>
-        <button class="nav" data-tab="knowledge"><span class="navglyph">⌕</span> Conhecimento RAG</button>
-        <button class="nav" data-tab="agent"><span class="navglyph">◇</span> Agente financeiro</button>
-        <button class="nav" data-tab="workflow"><span class="navglyph">✓</span> Revisão e guias</button>
-      <a class="doc-nav" href="/docs" target="_blank" rel="noopener"><span class="navglyph">▧</span> Documentação</a>
-      <a class="doc-nav" href="/evaluation" target="_blank" rel="noopener"><span class="navglyph">▤</span> Avaliação da IA</a>
+      <nav class="grouped-nav" aria-label="Secções">
+        <details class="nav-group" open><summary>Operações</summary>
+          <button class="nav active" data-tab="conference" aria-current="page"><span class="navglyph">▤</span> Conferência</button>
+          <button class="nav" data-tab="catalog"><span class="navglyph">☷</span> Faturas e filtros</button>
+          <button class="nav" data-tab="workflow"><span class="navglyph">✓</span> Contestações e guias</button>
+        </details>
+        <details class="nav-group" open><summary>Inteligência artificial</summary>
+          <button class="nav" data-tab="knowledge"><span class="navglyph">⌕</span> Conhecimento RAG</button>
+          <button class="nav" data-tab="agent"><span class="navglyph">◇</span> Agente financeiro</button>
+        </details>
+        <details class="nav-group" open><summary>Qualidade e projeto</summary>
+          <a class="doc-nav" href="/evaluation" target="_blank" rel="noopener"><span class="navglyph">▤</span> Avaliação da IA</a>
+          <a class="doc-nav" href="/docs" target="_blank" rel="noopener"><span class="navglyph">▧</span> Documentação</a>
+          <a class="doc-nav" href="https://github.com/daniellinolins/ccm-lab" target="_blank" rel="noopener noreferrer"><span class="navglyph">↗</span> GitHub</a>
+        </details>
       </nav>
       <details class="tokens" open>
         <summary>Acesso do avaliador</summary>
@@ -58,6 +66,26 @@
           </section>
         </div>
         <details class="raw"><summary>Resposta JSON da fatura</summary><pre id="invoiceRaw">—</pre></details>
+      </section>
+
+      <section id="catalog" class="view" hidden>
+        <div class="pagehead"><div><h1>Faturas e filtros</h1><p>Localize prestações, contestações e guias emitidas sem consultar cada fatura.</p></div><span class="pill neutral">Consulta</span></div>
+        <section class="panel">
+          <div class="catalog-filters">
+            <div><label for="filterQ">Pesquisar fatura ou prestador</label><input id="filterQ" maxlength="80" placeholder="ID ou código do prestador"></div>
+            <div><label for="filterArea">Área</label><select id="filterArea"><option value="">Todas</option><option>FAR</option><option>MCDT</option><option>CRD</option><option>TER</option><option>DIA</option><option>CCI</option></select></div>
+            <div><label for="filterCycle">Ciclo</label><input id="filterCycle" type="month"></div>
+            <div><label for="filterStatus">Estado da fatura</label><select id="filterStatus"><option value="">Todos</option><option value="received">Recebida</option><option value="validated">Validada</option><option value="manual_review">Revisão manual</option></select></div>
+            <div><label for="filterDispute">Contestação</label><select id="filterDispute"><option value="">Todas</option><option value="any">Com contestação</option><option value="active">Aberta / em revisão</option><option value="closed">Todas concluídas</option><option value="none">Sem contestação</option></select></div>
+            <div><label for="filterGuide">Guia simulada</label><select id="filterGuide"><option value="">Todas</option><option value="issued">Emitida</option><option value="none">Não emitida</option></select></div>
+          </div>
+          <div class="actions"><button id="searchCatalog">Pesquisar</button><button id="clearCatalog" class="secondary">Limpar filtros</button></div>
+        </section>
+        <section class="panel">
+          <div id="catalogOutput" class="empty compact" aria-live="polite">Introduza o token de consulta/operador e clique Pesquisar.</div>
+          <div class="actions catalog-pages"><button id="prevCatalog" class="secondary" disabled>Anterior</button><span id="catalogPage" aria-live="polite">Página 1</span><button id="nextCatalog" class="secondary" disabled>Seguinte</button></div>
+          <p class="hint">A guia não emitida não implica elegibilidade. Consulte a situação da fatura no workflow. A lista contém até 25 faturas por página.</p>
+        </section>
       </section>
 
       <section id="knowledge" class="view" hidden>
