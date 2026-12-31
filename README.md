@@ -67,3 +67,6 @@ Upload de fontes fictícias, processamento, embeddings, publicação, histórico
 
 ## Fase 8.1D — Demonstração guiada
 Percurso integrado de 15 etapas no ambiente administrativo e 9 no remoto de consulta. O guia utiliza as operações existentes, prepara dados fictícios relacionados, explica os conceitos e mantém as confirmações humanas. Progresso em memória e marcado pelo visitante. Sem migração adicional. Consulte [README_FASE8_1D.md](README_FASE8_1D.md).
+
+## Fase 9.1 — Auditoria técnica
+Consulte [README_FASE9_1.md](README_FASE9_1.md) para os achados, as correções, os testes e o gate de publicação. Sem migração de dados.

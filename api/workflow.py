@@ -149,6 +149,14 @@ def create_dispute(invoice_id, body):
             line = next((l for l in lines if l["line_id"] == lid), None)
             if not line or line["result_id"] is None:
                 raise BusinessError("conferred_line_not_found", 404)
+            # A post-issuance dispute needs a reversal/reconciliation workflow,
+            # which is deliberately outside this fictional lab. Preserve exact retries.
+            if line["guide_id"] is not None:
+                cur.execute("SELECT id,result_id,reason FROM dispute WHERE id=%s", (did,))
+                old = cur.fetchone()
+                if old and old["result_id"] == line["result_id"] and old["reason"] == reason:
+                    return {"dispute": dispute_row(cur, did), "duplicate": True, "simulated": True}, 200
+                raise BusinessError("guide_already_issued", 409)
             # Unique ID handles cross-cycle concurrent create; unique result handles same line.
             cur.execute("""INSERT INTO dispute(id,result_id,reason,status,draft)
                 VALUES (%s,%s,%s,'open',%s) ON CONFLICT DO NOTHING RETURNING id""",

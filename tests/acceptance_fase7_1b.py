@@ -46,20 +46,20 @@ class DocumentationAcceptance(unittest.TestCase):
 
     def test_synthetic_inventory_and_hashes(self):
         rows = self.sql("""SELECT d.id,v.version,v.sha256 FROM document d
-            JOIN document_version v ON d.id=v.document_id WHERE d.source_type='synthetic'""")
+            JOIN document_version v ON d.id=v.document_id WHERE d.source_type='synthetic' AND NOT EXISTS (SELECT 1 FROM library_upload u WHERE u.version_id=v.id)""")
         expected = {(e["id"],e["version"],hashlib.sha256(p.read_bytes()).hexdigest())
                     for e,p in load_manifest(Path("/app"),"synthetic")}
         self.assertEqual(set(rows),expected)
         self.assertEqual(len(rows),11)
         self.assertEqual(self.sql("""SELECT count(*) FROM document_chunk c
             JOIN document_version v ON v.id=c.document_version_id JOIN document d ON d.id=v.document_id
-            WHERE d.source_type='synthetic'"""),[(47,)])
+            WHERE d.source_type='synthetic' AND NOT EXISTS (SELECT 1 FROM library_upload u WHERE u.version_id=v.id)"""),[(47,)])
 
     def test_synthetic_embeddings(self):
         self.assertEqual(self.sql("""SELECT count(*),min(vector_dims(e.embedding)),max(vector_dims(e.embedding))
             FROM chunk_embedding e JOIN document_chunk c ON c.id=e.chunk_id
             JOIN document_version v ON v.id=c.document_version_id JOIN document d ON d.id=v.document_id
-            WHERE d.source_type='synthetic' AND e.model_id=%s""",(MODEL_ID,)),[(47,DIM,DIM)])
+            WHERE d.source_type='synthetic' AND NOT EXISTS (SELECT 1 FROM library_upload u WHERE u.version_id=v.id) AND e.model_id=%s""",(MODEL_ID,)),[(47,DIM,DIM)])
 
     def test_rules_and_demo(self):
         self.assertEqual(self.sql("""SELECT count(*) FROM policy_rule r JOIN document_version v

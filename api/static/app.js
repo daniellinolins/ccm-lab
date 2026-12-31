@@ -8,7 +8,7 @@ const labels = {
   ready:"Elegível", blocked:"Bloqueada", issued:"Emitida (simulada)", open:"Aberta", review:"Em revisão", closed:"Concluída",
   maintain_result:"Manter resultado", review_required:"Revisão necessária",
   invoice_not_fully_validated:"Fatura não totalmente validada", dispute_requires_review:"Contestação exige revisão",
-  cycle_closed:"Ciclo fechado", result_already_in_guide:"Resultado já associado a uma guia"
+  cycle_closed:"Ciclo fechado", result_already_in_guide:"Resultado já associado a uma guia", guide_already_issued:"Guia já emitida; nova contestação requer fluxo de reversão fora do laboratório"
 };
 const demo = {id:"INV-DEMO-UI-001",provider_id:"DEMO-FAR-01",area_code:"FAR",cycle_id:"2027-01",channel:"api",
   lines:[{id:"L1",service_code:"DEMO-MED-01",service_date:"2027-01-12",authorisation_ref:"AUTH-DEMO-FAR-2027",support_ref:"DOC-DEMO-UI",quantity:2,claimed_unit_cents:1600}]};
@@ -42,7 +42,7 @@ function syncButtons(){
   $("reviewDispute").disabled=!review;
   $("decideDispute").disabled=!(decide&&$("decisionConfirm").checked&&$("decisionNote").value.trim());
   $("approveGuide").disabled=!(valid&&state.guide?.status==="ready"&&$("guideConfirm").checked&&$("guideNote").value.trim());
-  $("openDispute").disabled=!(valid&&$("disputeLine").value);
+  $("openDispute").disabled=!(valid&&$("disputeLine").value&&state.guide?.status!=="issued");
   $("loadDispute").disabled=!(valid&&$("disputeList").value);
   $("prevCatalog").disabled=!state.catalogLoaded||state.catalogPage<=1;
   $("nextCatalog").disabled=!state.catalogLoaded||!state.catalogNext;

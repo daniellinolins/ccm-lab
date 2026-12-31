@@ -188,7 +188,7 @@ def confer_cycle(cycle_id):
                     JOIN document_version v ON v.id=r.document_version_id
                     JOIN document d ON d.id=v.document_id
                     WHERE r.area_code=%s AND r.service_code=%s AND d.source_type='synthetic'
-                      AND d.scope_code=r.area_code AND v.access_role='public_demo'
+                      AND d.scope_code=r.area_code AND v.access_role='public_demo' AND v.publication_state='published'
                       AND v.valid_from<=%s AND (v.valid_to IS NULL OR v.valid_to>=%s)
                     ORDER BY r.id""",
                     (line["area_code"],line["service_code"],line["service_date"],line["service_date"]))

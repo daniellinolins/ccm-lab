@@ -66,6 +66,9 @@ class WorkflowAcceptance(unittest.TestCase):
         self.assertEqual(repeat["guide"], result["guide"])
         self.assert_audit(result["guide"]["id"], "guide.issued", "lab_approver")
         self.assertEqual(self.get(path + "/results"), before)
+        code, result = request("POST", path + "/disputes",
+            {"id": "DSP-DEMO-TEST-WF-AFTER-GUIDE", "line_id": "L1", "reason": "Nova contestação fictícia"}, OPERATOR)
+        self.assertEqual((code,result.get("error")),(409,"guide_already_issued"))
 
     def test_no_partial_guide(self):
         body = invoice("WF-MIXED")
@@ -99,6 +102,8 @@ class WorkflowAcceptance(unittest.TestCase):
         self.assert_audit(dp.rsplit("/", 1)[1], "dispute.decided", "lab_approver")
         self.assertEqual(self.post(path + "/guide/approve", APPROVE, APPROVER)["guide"]["total_cents"], 2800)
         self.assertEqual(self.get(path + "/results"), before)
+        # Exact retry of the already closed dispute still returns the prior record.
+        self.assertTrue(self.post(path + "/disputes", {"id": dp.rsplit("/", 1)[1], "line_id": "L1", "reason": "Contestacao ficticia"})["duplicate"])
 
     def test_dispute_review_required_remains_blocked(self):
         path = self.prepare("HOLD")

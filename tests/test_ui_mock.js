@@ -65,7 +65,7 @@ const tab=async id=>{nav.find(x=>x.dataset.tab===id).click();for(let i=0;i<100&&
  if(remote){assert(html.includes("remote-mode")&&html.includes("local-only"));assert(requests.filter(r=>r.url.startsWith("/api/v1/")).every(r=>r.auth==="Bearer remote-test-token"));console.log("PASS: remote read-only UI + async polling token");return;}
  await click("openDispute");assert(n("guideResult").textContent.includes("Bloqueada"));await click("reviewDispute");assert(n("decideDispute").disabled);
  n("decisionNote").value="Revisao";n("decisionConfirm").checked=true;n("decisionConfirm").input();await click("decideDispute");
- assert.equal(n("guideTotal").value,"2800");n("guideNote").value="Aprovacao";n("guideConfirm").checked=true;n("guideConfirm").input();await click("approveGuide");assert(n("guideResult").textContent.includes("Emitida"));assert(n("approveGuide").disabled);
+ assert.equal(n("guideTotal").value,"2800");n("guideNote").value="Aprovacao";n("guideConfirm").checked=true;n("guideConfirm").input();await click("approveGuide");assert(n("guideResult").textContent.includes("Emitida"));assert(n("approveGuide").disabled);assert(n("openDispute").disabled);
  await click("clearTokens");assert.equal(n("operatorToken").value,"");assert(n("approveGuide").disabled);
  console.log("PASS: mock DOM interactions, RAG, agent, dispute, explicit approval, token clearing");
 })().catch(err=>{console.error(err);process.exitCode=1;});

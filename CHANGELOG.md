@@ -1,6 +1,11 @@
 # Changelog
 
-## Fase 8.1D — demonstração guiada (validação HTTP e navegador pendente)
+## Fase 9.1 — auditoria técnica (validação operacional pendente)
+- Bloqueia novas contestações pós-guia, preserva retries idempotentes e restringe recuperação de regras a versões publicadas.
+- Corrige aceitação do corpus original, restringe HTML do outro modo e acrescenta cabeçalhos e testes de configuração. Sem migração.
+- Relatório de achados e gate Cloudflare em README_FASE9_1.md.
+
+## Fase 8.1D — demonstração guiada (percurso administrativo explorado pelo operador; validação integral pendente)
 - Roteiro lateral com 15 etapas administrativas e 9 etapas remotas, prefill coerente, navegação e progresso voluntário.
 - Sem endpoints, migrações, escrita automática ou novos privilégios. Testes JS e aceitação HTTP.
 

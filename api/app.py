@@ -47,6 +47,12 @@ def query(sql, params=()):
 
 @app.before_request
 def authenticate():
+    # The static directory also contains the other mode's UI. Do not serve it
+    # directly: API authorization remains the actual security boundary.
+    if request.endpoint == "static":
+        filename = request.view_args.get("filename") if request.view_args else None
+        if filename and Path(filename).name == ("index.html" if MODE == "remote" else "remote.html"):
+            abort(404)
     if not request.path.startswith("/api/v1/"):
         return
     supplied = request.headers.get("Authorization", "")
@@ -298,6 +304,8 @@ def openapi_spec():
 @app.after_request
 def ui_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
     if request.path in {"/", "/docs", "/evaluation", "/api-reference", "/openapi.json"} or request.path.startswith(("/static/", "/docs/", "/evaluation/")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; "

@@ -114,7 +114,7 @@ def invoice_policy(snapshot):
                     FROM document_chunk c JOIN document_version v ON v.id=c.document_version_id
                     JOIN document d ON d.id=v.document_id
                     WHERE d.source_type='synthetic' AND d.scope_code=%s
-                      AND v.access_role='public_demo' AND v.document_id=%s AND v.version=%s
+                      AND v.access_role='public_demo' AND v.publication_state='published' AND v.document_id=%s AND v.version=%s
                       AND v.valid_from<=%s AND (v.valid_to IS NULL OR v.valid_to>=%s)
                       AND (c.section=%s OR (%s AND c.section LIKE '§3%%'))
                     ORDER BY c.id""", (area, doc, version, day, day, section, review))
