@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 9.3 — preparação da v1.0.0
+- README de entrega, notas de release, página de demonstração e checklist Git/Access.
+- Sem alterações a runtime, privilégios ou esquema. Publicação depende da validação do operador.
+
+## Fase 9.2 — instalação independente
+- Procedimento de clone limpo em projeto Compose, porta e volumes separados.
+- Operador indicou conclusão; logs detalhados não fornecidos nesta revisão.
+
 ## Fase 9.1A — preenchimento manual de tokens
 - Remove o botão de tokens de demo e o preenchimento automático nas interfaces.
 - Atualiza roteiro, documentação e testes; sem alterações de API, configuração ou base de dados.

@@ -48,7 +48,7 @@ Os testes de aceitação originais das fases 2 e 3 assumem corpus completo de 17
 
 ## Estado e próximos passos
 
-Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A fase 7.2B acrescenta a fila e o modo remoto; a fase 7.2C valida a publicação; a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.
+As fases 1 a 6 e os testes subsequentes de interface, publicação, cadastros, documentos e avaliação tiveram resultados reportados pelo operador. A Fase 9.1 efetuou a auditoria técnica e corrigiu fronteiras de acesso; 9.1A removeu o preenchimento automático de tokens. O operador indicou conclusão da Fase 9.2 de clone limpo, sem anexar os logs pormenorizados. A Fase 9.3 prepara a release v1.0.0, condicionada ao gate de publicação em README_FASE9_3.md. A avaliação não demonstra qualidade universal nem que as políticas Cloudflare foram verificadas independentemente.
 
 ## Testes do roteiro 8.1D
 ```powershell

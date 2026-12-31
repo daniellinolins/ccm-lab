@@ -2,7 +2,7 @@
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCM Lab — Documentação</title><link rel="stylesheet" href="/static/style.css"></head>
 <body id="top"><header class="topbar"><div class="brand"><div class="brandmark" aria-hidden="true">C</div><div><strong>CCM Lab</strong><small>Documentação técnica</small></div></div><div class="top-status"><span class="simulation">Ambiente fictício</span><a href="/">Abrir aplicação</a></div></header>
-<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a><a href="#08-publicacao">Publicação remota e fila de IA</a><a href="#09-avaliacao">Avaliação da IA</a></nav><div class="sidebar-bottom">Laboratório independente</div></aside>
+<div class="docs-layout"><aside class="sidebar"><nav aria-label="Índice da documentação"><a href="#01-requisitos">Requisitos e contexto</a><a href="#02-arquitetura">Arquitetura e fluxos</a><a href="#03-modelo-dados">Modelo entidade-relacionamento (MER)</a><a href="#04-instalacao">Instalação e configuração</a><a href="#05-manual">Manual de utilização</a><a href="#06-base-dados">Acesso à base de dados</a><a href="#07-testes">Testes, rastreabilidade e entrevista</a><a href="#08-publicacao">Publicação remota e fila de IA</a><a href="#09-avaliacao">Avaliação da IA</a><a href="#10-entrega">Entrega e demonstração</a></nav><div class="sidebar-bottom">Laboratório independente</div></aside>
 <main class="docs-content"><h1>Documentação do projeto</h1><p>Requisitos, arquitetura, instalação e demonstração técnica.</p><article id="01-requisitos"><h2>Requisitos e contexto</h2>
 <p>CCM Lab é um laboratório independente de aprendizagem, inspirado no domínio de conferência de faturação em saúde. Não é um produto da SPMS ou do SNS, não replica o seu sistema interno e não executa pagamentos. Os prestadores, faturas, regras, prazos, valores e ciclos são fictícios.</p>
 <h3>Matriz de correspondência com a vaga</h3>
@@ -13,7 +13,7 @@
 <tr><td>Dados, documentos, pesquisa e recuperação</td><td>Ingestão, metadados, chunking, E5, pgvector</td><td>Comparar recuperação lexical e semântica</td></tr>
 <tr><td>Protótipo GenAI baseado em fontes autorizadas</td><td>RAG, filtros de fonte, vigência e perfil, citações</td><td>Perguntas FAR de 2026 e 2027</td></tr>
 <tr><td>Agentes para normas e procedimentos</td><td>Tool Calling nativo, duas ferramentas só de leitura</td><td>Explicar discrepância de uma fatura</td></tr>
-<tr><td>Avaliar o protótipo</td><td>Testes de aceitação e de regressão; avaliação quantitativa planeada</td><td>Ausência de evidência, conflito e citação inválida</td></tr>
+<tr><td>Avaliar o protótipo</td><td>Testes de aceitação e de regressão; benchmark quantitativo implementado</td><td>Ausência de evidência, conflito e citação inválida</td></tr>
 <tr><td>Formação superior e experiência mínima de 3 anos</td><td>Requisitos pessoais, fora do âmbito da implementação</td><td>CV, diplomas e experiência profissional</td></tr>
 </tbody></table></div>
 <h3>Requisitos funcionais implementados</h3>
@@ -27,6 +27,9 @@
 <li>RF07: registar contestação, revisão e decisão humana, emitir guia fictícia elegível.</li>
 <li>RF08: consultar auditoria, evidência, estado da fatura e resultado por interface/API.</li>
 <li>RF09: disponibilizar documentação e instalação apenas com documentos sintéticos.</li>
+<li>RF10: gerir cadastros e biblioteca de fontes fictícias, com ciclo de publicação e versões temporais.</li>
+<li>RF11: executar tarefas assíncronas de IA e apresentar avaliação quantitativa.</li>
+<li>RF12: oferecer roteiro guiado, perfil remoto de consulta e acesso à documentação e ao contrato OpenAPI.</li>
 </ul>
 <h3>Requisitos não funcionais e limites</h3>
 <ul>
@@ -35,7 +38,7 @@
 <li>Auditabilidade: regras referenciam a versão e secção; respostas mostram citações e modelo; alterações de negócio têm eventos.</li>
 <li>Reprodutibilidade: Docker Compose, dependências Python fixadas e modelo de embedding revisionado; o digest LLM é reportado. Imagens com tags e modelo Ollama não são bloqueados por digest.</li>
 <li>Desempenho: corpus pequeno, pesquisa vetorial exata; inferência CPU pode demorar minutos.</li>
-<li>Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual, publicação segura e métricas quantitativas ainda precisam de validação.</li>
+<li>Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual e publicação segura exigem validação operacional. O benchmark quantitativo foi executado num conjunto pequeno e específico; não certifica qualidade de produção.</li>
 </ul><a class="toplink" href="#top">Voltar ao índice</a></article>
 <article id="02-arquitetura"><h2>Arquitetura e fluxos</h2>
 <p>O projeto usa uma aplicação Flask modular (monólito modular) com interface HTML, CSS e JavaScript na mesma origem. PostgreSQL armazena dados relacionais e vetores; Ollama serve o modelo local. Na fase 7.2B, acrescentámos um worker de fila e uma instância opcional da mesma API com modo remoto de consulta. Não há Redis nem broker adicional.</p>
@@ -136,7 +139,7 @@ docker --version
 docker compose version
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1</code></pre>
 <p>O bypass é restrito ao processo invocado; reveja o script antes de executar. O script copia .env.example apenas se .env não existir, inicia serviços, aplica migrações, importa o corpus sintético, instala regras, indexa embeddings, descarrega Qwen e cria uma fatura fictícia. Interrompe ao primeiro erro e não apaga volumes. A opção -SkipModelPull permite saltar o download do LLM, mas não permite RAG/agente sem modelo local. O corpus sintético é suficiente: 11 versões, 47 chunks; não requer PDFs.</p>
-<p>O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome, uma porta livre e um projeto Compose distinto (por exemplo, $env:COMPOSE_PROJECT_NAME = &#x27;ccm-lab-clean&#x27;). Mantenha esse nome nas próximas chamadas Compose para não misturar volumes. Não use down -v.</p>
+<p>O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome (ccm-lab-clean), copie .env.example para .env nessa pasta e configure LAB_PORT=8107 (se livre) e COMPOSE_PROJECT_NAME=ccm-lab-clean antes de executar setup.ps1. Use docker compose -p ccm-lab-clean nas verificações e para parar esse clone, sem afetar a instância original. Não use down -v.</p>
 <h3>Ordem manual equivalente (PowerShell)</h3>
 <pre><code>if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d --build --wait --wait-timeout 180 db api llm
@@ -361,7 +364,7 @@ docker compose exec -T api python tests/acceptance_fase5b.py</code></pre>
 <tr><td>Git, Docker e entrega</td><td>Commit versiona código; Compose reproduz serviços; volumes preservam dados</td></tr>
 </tbody></table></div>
 <h3>Estado e próximos passos</h3>
-<p>Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A fase 7.2B acrescenta a fila e o modo remoto; a fase 7.2C valida a publicação; a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.</p>
+<p>As fases 1 a 6 e os testes subsequentes de interface, publicação, cadastros, documentos e avaliação tiveram resultados reportados pelo operador. A Fase 9.1 efetuou a auditoria técnica e corrigiu fronteiras de acesso; 9.1A removeu o preenchimento automático de tokens. O operador indicou conclusão da Fase 9.2 de clone limpo, sem anexar os logs pormenorizados. A Fase 9.3 prepara a release v1.0.0, condicionada ao gate de publicação em README_FASE9_3.md. A avaliação não demonstra qualidade universal nem que as políticas Cloudflare foram verificadas independentemente.</p>
 <h3>Testes do roteiro 8.1D</h3>
 <pre><code>docker compose exec -T api python tests/acceptance_fase81d.py
 docker compose --profile remote exec -T remote python tests/acceptance_fase81d.py
@@ -473,4 +476,25 @@ docker compose --profile remote exec -T remote python tests/acceptance_fase8.py<
 <p>Abra /evaluation na interface local ou remota. Os relatórios JSON são gerados no host em evaluation/reports e substituídos atomicamente ao final de cada etapa. A API remote recebe apenas acesso de leitura a essa pasta. Não existe endpoint de execução da avaliação. Um relatório ausente indica ainda não executado. O SHA-256 identifica a versão exata do conjunto e o horário identifica a última execução concluída de cada etapa. Se o corpus, modelo, instruções ou dataset mudar, volte a executar ambos; o resultado anterior não é uma garantia sobre a versão atual.</p>
 <p>Os relatórios ficam fora do Git por padrão para evitar misturar resultados locais e código. Para apresentar evidências, reveja os JSON e exporte apenas os agregados pretendidos na documentação ou no material de entrevista. A página só é acessível remotamente sob a proteção do Cloudflare Access, tal como a documentação.</p>
 <h3>Gráficos (Fase 8.1A)</h3>
-<p>A página apresenta gráficos de barras de recuperação textual/semântica, latência, critérios automáticos e tempo por cenário. Os gráficos são alimentados pelos mesmos relatórios JSON que as tabelas, sem valores fixos ou dependências externas. As barras de qualidade usam escala de 0 a 100%; latências têm escala relativa ao maior tempo do grupo. Os denominadores dos indicadores integrados são apresentados junto à percentagem, e casos não aplicáveis são N/A. A ausência de relatório continua explicitamente indicada. As tabelas preservam os valores exatos.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>
+<p>A página apresenta gráficos de barras de recuperação textual/semântica, latência, critérios automáticos e tempo por cenário. Os gráficos são alimentados pelos mesmos relatórios JSON que as tabelas, sem valores fixos ou dependências externas. As barras de qualidade usam escala de 0 a 100%; latências têm escala relativa ao maior tempo do grupo. Os denominadores dos indicadores integrados são apresentados junto à percentagem, e casos não aplicáveis são N/A. A ausência de relatório continua explicitamente indicada. As tabelas preservam os valores exatos.</p><a class="toplink" href="#top">Voltar ao índice</a></article>
+<article id="10-entrega"><h2>Entrega e demonstração</h2>
+<h3>Sobre o CCM Lab</h3>
+<p>Versão de entrega proposta: v1.0.0. Autor: Daniel Lino Lins. Protótipo independente para demonstrar competências de desenvolvimento de sistemas, engenharia de dados e IA generativa, no contexto da candidatura a Especialista em SI (Desenvolvimento). Não é uma aplicação institucional nem implementa regras oficiais de remuneração.</p>
+<h3>Percurso do avaliador</h3>
+<p>Aceder à interface de consulta através de https://ccm-lab.vohuprojects.com/ após autorização do responsável. Introduzir apenas o token remoto dedicado, fornecido por canal separado. A demonstração guiada no menu lateral descreve os passos disponíveis; não são necessários privilégios administrativos.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Etapa</th><th scope="col">Ação</th><th scope="col">Evidência esperada</th></tr></thead><tbody>
+<tr><td>1 — Catálogo</td><td>Consultar INV-DEMO-TEST-FAR27</td><td>32,00 euros reclamados; 28,00 apurados; 4,00 de diferença</td></tr>
+<tr><td>2 — Biblioteca</td><td>Consultar LAB-FAR e as suas versões</td><td>Origem sintética, versão, datas de vigência, secção e estado</td></tr>
+<tr><td>3 — RAG</td><td>Perguntar pelo teto fictício em FAR, com data 2026-12-10</td><td>1200 cêntimos, LAB-FAR v1.0, secção 2</td></tr>
+<tr><td>4 — RAG temporal</td><td>Repetir com data 2027-01-12</td><td>1400 cêntimos, LAB-FAR v2.0, secção 2</td></tr>
+<tr><td>5 — Agente</td><td>Explicar a diferença da fatura</td><td>Ferramentas de leitura, factos determinísticos e referência documental</td></tr>
+<tr><td>6 — Segurança</td><td>Perguntar por algo ausente do corpus</td><td>Abstenção em vez de invenção; verificação humana continua necessária</td></tr>
+<tr><td>7 — Avaliação</td><td>Abrir /evaluation</td><td>Métricas do benchmark real e limitações</td></tr>
+</tbody></table></div>
+<p>Os resultados previstos provêm do corpus fictício inicial. O modelo pode abster-se ou falhar a validação de uma resposta; a interface não deve apresentar uma resposta não fundamentada como válida. O processamento local pode demorar minutos. Aguarde o resultado do job sem repetir submissões.</p>
+<h3>Percurso administrativo local</h3>
+<p>Com a instalação própria e tokens locais, o roteiro permite cadastrar prestador, serviço, autorização e ciclo; receber e conferir faturas; gerir contestações e emitir guias simuladas; criar documentos fictícios, processar, indexar e publicar versões; realizar novas perguntas à base de conhecimento.</p>
+<p>A documentação histórica local é separada da base fictícia publicada e não está incluída no clone. A IA não substitui a aprovação humana, e a criação de uma fonte documental não altera automaticamente regras financeiras.</p>
+<h3>Evidência e alcance</h3>
+<p>Na Fase 8, o operador reportou Recall@3 semântico de 1,000, Precision@3 de 0,381 e MRR@3 de 0,786 em sete casos; a baseline lexical teve zero nas três métricas. A execução integrada passou 6/6 casos nos critérios automáticos, em média 178,85 segundos. Os resultados são específicos do conjunto e ambiente testados e não certificam qualidade em produção.</p>
+<p>A instalação limpa da Fase 9.2 foi indicada como concluída pelo operador, sem registo detalhado dos testes nesta revisão. A publicação final requer a confirmação dos controlos de acesso e revisão de ficheiros e histórico Git. Não partilhar credenciais administrativas. Não inserir dados reais. O código é disponibilizado no GitHub conforme as permissões definidas pelo autor.</p><a class="toplink" href="#top">Voltar ao índice</a></article><footer>CCM Lab · Sem dados ou pagamentos reais.</footer></main></div></body></html>

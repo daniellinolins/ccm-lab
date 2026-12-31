@@ -18,7 +18,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 
 O bypass é restrito ao processo invocado; reveja o script antes de executar. O script copia .env.example apenas se .env não existir, inicia serviços, aplica migrações, importa o corpus sintético, instala regras, indexa embeddings, descarrega Qwen e cria uma fatura fictícia. Interrompe ao primeiro erro e não apaga volumes. A opção -SkipModelPull permite saltar o download do LLM, mas não permite RAG/agente sem modelo local. O corpus sintético é suficiente: 11 versões, 47 chunks; não requer PDFs.
 
-O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome, uma porta livre e um projeto Compose distinto (por exemplo, $env:COMPOSE_PROJECT_NAME = 'ccm-lab-clean'). Mantenha esse nome nas próximas chamadas Compose para não misturar volumes. Não use down -v.
+O projeto usa LAB_PORT=8097 por padrão. Para outra porta, edite .env antes de iniciar. Se estiver executando um segundo clone, use uma pasta com outro nome (ccm-lab-clean), copie .env.example para .env nessa pasta e configure LAB_PORT=8107 (se livre) e COMPOSE_PROJECT_NAME=ccm-lab-clean antes de executar setup.ps1. Use docker compose -p ccm-lab-clean nas verificações e para parar esse clone, sem afetar a instância original. Não use down -v.
 
 ## Ordem manual equivalente (PowerShell)
 

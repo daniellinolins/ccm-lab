@@ -13,7 +13,7 @@ A matriz usa a síntese recuperada do descritivo da candidatura SPMS — Especia
 | Dados, documentos, pesquisa e recuperação | Ingestão, metadados, chunking, E5, pgvector | Comparar recuperação lexical e semântica |
 | Protótipo GenAI baseado em fontes autorizadas | RAG, filtros de fonte, vigência e perfil, citações | Perguntas FAR de 2026 e 2027 |
 | Agentes para normas e procedimentos | Tool Calling nativo, duas ferramentas só de leitura | Explicar discrepância de uma fatura |
-| Avaliar o protótipo | Testes de aceitação e de regressão; avaliação quantitativa planeada | Ausência de evidência, conflito e citação inválida |
+| Avaliar o protótipo | Testes de aceitação e de regressão; benchmark quantitativo implementado | Ausência de evidência, conflito e citação inválida |
 | Formação superior e experiência mínima de 3 anos | Requisitos pessoais, fora do âmbito da implementação | CV, diplomas e experiência profissional |
 
 ## Requisitos funcionais implementados
@@ -27,6 +27,9 @@ A matriz usa a síntese recuperada do descritivo da candidatura SPMS — Especia
 - RF07: registar contestação, revisão e decisão humana, emitir guia fictícia elegível.
 - RF08: consultar auditoria, evidência, estado da fatura e resultado por interface/API.
 - RF09: disponibilizar documentação e instalação apenas com documentos sintéticos.
+- RF10: gerir cadastros e biblioteca de fontes fictícias, com ciclo de publicação e versões temporais.
+- RF11: executar tarefas assíncronas de IA e apresentar avaliação quantitativa.
+- RF12: oferecer roteiro guiado, perfil remoto de consulta e acesso à documentação e ao contrato OpenAPI.
 
 ## Requisitos não funcionais e limites
 
@@ -35,4 +38,4 @@ A matriz usa a síntese recuperada do descritivo da candidatura SPMS — Especia
 - Auditabilidade: regras referenciam a versão e secção; respostas mostram citações e modelo; alterações de negócio têm eventos.
 - Reprodutibilidade: Docker Compose, dependências Python fixadas e modelo de embedding revisionado; o digest LLM é reportado. Imagens com tags e modelo Ollama não são bloqueados por digest.
 - Desempenho: corpus pequeno, pesquisa vetorial exata; inferência CPU pode demorar minutos.
-- Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual, publicação segura e métricas quantitativas ainda precisam de validação.
+- Limites: sem OCR, integração real com SNS, identidade individual, processamento de pagamentos ou garantia de correção normativa. Acessibilidade visual e publicação segura exigem validação operacional. O benchmark quantitativo foi executado num conjunto pequeno e específico; não certifica qualidade de produção.
