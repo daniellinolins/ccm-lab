@@ -8,6 +8,7 @@
   <script defer src="/static/app.js"></script>
   <script defer src="/static/master-ui.js"></script>
   <script defer src="/static/library-ui.js"></script>
+  <script defer src="/static/tour-ui.js"></script>
 </head>
 <body id="remoteMode" class="remote-mode">
   <header class="topbar">
@@ -16,6 +17,20 @@
   </header>
   <div class="layout">
     <aside class="sidebar">
+      <section class="tour-sidebar" aria-labelledby="tourSideTitle">
+        <h2 id="tourSideTitle">Demonstração guiada</h2>
+        <p id="tourMode"></p>
+        <div id="tourSetup">
+          <div class="local-only"><label for="tourCycle">Competência do cenário</label><input id="tourCycle" type="month" value="2028-07" min="2027-01" max="2099-12"></div>
+          <button id="tourStart" class="wide">Iniciar demonstração</button>
+        </div>
+        <div id="tourSidebarActive" hidden>
+          <progress id="tourProgress" value="0" max="1" aria-label="Etapas exploradas"></progress>
+          <p id="tourProgressText" aria-live="polite"></p>
+          <details id="tourStepsDetails"><summary>Etapas do roteiro</summary><ol id="tourSteps"></ol></details>
+          <button id="tourStop" class="link wide">Sair do roteiro</button>
+        </div>
+      </section>
       <nav class="grouped-nav" aria-label="Secções">
         <details class="nav-group" open><summary>Dados mestres</summary>
           <button class="master-nav" data-entity="areas">Áreas de prestação</button>
@@ -55,6 +70,16 @@
       <div class="sidebar-bottom">PostgreSQL · pgvector<br>Flask · Ollama · Python</div>
     </aside>
     <main>
+      <section id="tourPanel" class="tour-panel" hidden aria-labelledby="tourTitle">
+        <div class="tour-heading"><div><p id="tourPosition" class="tour-position"></p><h2 id="tourTitle"></h2></div><span id="tourDone" class="pill neutral"></span></div>
+        <p id="tourConcept" class="tour-concept"></p>
+        <ol id="tourInstructions" class="tour-instructions"></ol>
+        <div id="tourExpected" class="tour-expected"></div>
+        <details id="tourContextDetails" class="tour-context"><summary>Identificadores do cenário</summary><dl id="tourContext"></dl></details>
+        <div id="tourActions" class="actions"></div>
+        <div class="tour-controls"><button id="tourPrev" class="secondary">Anterior</button><button id="tourMark" class="secondary">Marcar como explorada</button><button id="tourNext" class="secondary">Seguinte</button></div>
+        <p class="hint">A marcação regista apenas o seu progresso. Confirme os resultados na aplicação; não equivale a uma validação automática.</p>
+      </section>
       <section id="invoiceToolbar" class="toolbar" aria-label="Fatura selecionada">
         <div class="toolbar-field"><label for="invoiceList">Faturas existentes</label><select id="invoiceList"><option value="">Carregar lista</option></select></div>
         <button id="reloadList" class="secondary">Atualizar lista</button>

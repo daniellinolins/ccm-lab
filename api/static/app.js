@@ -46,6 +46,7 @@ function syncButtons(){
   $("loadDispute").disabled=!(valid&&$("disputeList").value);
   $("prevCatalog").disabled=!state.catalogLoaded||state.catalogPage<=1;
   $("nextCatalog").disabled=!state.catalogLoaded||!state.catalogNext;
+  if(typeof tourSync==="function")tourSync();
 }
 async function run(message,fn){
   if(state.busy)return;

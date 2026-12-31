@@ -36,13 +36,13 @@ async function mlist(page=1,fresh=false){
  })));
 }
 function msearch(){mclose();return mrun("A consultar cadastros",()=>mlist(1,true));}
-function mselect(entity){
+function mselect(entity,autoSearch=true){
  if(state.busy)return;
  ms.entity=entity;changeTab("master");$("masterTitle").textContent=md[entity].title;$("masterHint").textContent=md[entity].hint;
  $("masterMode").textContent=remote?"Somente consulta":"Cadastro";
  document.querySelectorAll(".master-nav").forEach(b=>{b.classList.toggle("active",b.dataset.entity===entity);if(b.dataset.entity===entity)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
  $("masterQ").value="";mreset("Introduza o token e clique Pesquisar.");
- if(mtoken())msearch();
+ if(autoSearch&&mtoken())msearch();
 }
 function mvalue(name){return ms.fields[name]?.value.trim()||"";}
 async function moptions(input,list,kind,epoch){

@@ -64,3 +64,33 @@ main{width:100%;max-width:1450px;padding:26px 30px 12px;margin:0 auto;min-width:
 #libraryList table{min-width:1020px}
 .chunk-text{white-space:pre-wrap;overflow-wrap:anywhere;display:block;min-width:200px}
 #libraryDetailData td{overflow-wrap:anywhere}
+
+/* Fase 8.1D — roteiro integrado, independente das operações de negócio. */
+.tour-sidebar{background:#203d4d;border:1px solid #41616f;border-radius:9px;padding:13px 11px}
+.tour-sidebar h2{color:#fff;font-size:15px;margin:0 0 6px}
+.tour-sidebar p,.tour-sidebar label{color:#d0e0e8;font-size:12px;margin:7px 0}
+.tour-sidebar input{min-height:36px;font-size:12px}
+.tour-sidebar button.wide{margin-top:10px;font-size:12px}
+.tour-sidebar progress{width:100%;height:9px;accent-color:#5bc4bf;margin-top:8px}
+.tour-sidebar summary{cursor:pointer;font-size:12px;color:#d0e0e8}
+.tour-sidebar ol{list-style:none;padding:0;margin:6px 0}
+.tour-step{background:transparent;border:0;color:#d6e5ec;text-align:left;width:100%;font-size:12px;padding:5px 7px;font-weight:500;line-height:1.35}
+.tour-step[aria-current="step"]{background:#315c6d;color:#fff;box-shadow:inset 3px 0 #5bc4bf}
+.tour-step.tour-explored{color:#b4edda}
+.tour-panel{border:1px solid #b6d2d7;border-left:4px solid var(--accent);border-radius:8px;background:#fff;padding:19px 21px;margin:0 0 20px}
+.tour-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tour-position{font-size:12px;color:var(--accent);font-weight:650;margin-bottom:4px}
+.tour-heading h2{font-size:20px;margin:0 0 9px}
+.tour-concept{color:var(--ink);font-weight:500;margin-bottom:10px}
+.tour-instructions{margin:8px 0 14px;padding-left:22px}
+.tour-instructions li{margin:5px 0}
+.tour-expected{background:#eef6f5;padding:10px 12px;border-radius:5px;color:var(--accent-dark);font-size:13px}
+.tour-context{margin:12px 0;font-size:12px;color:var(--muted)}
+.tour-context summary{cursor:pointer;font-weight:650}
+.tour-context dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:8px 0}
+.tour-context dd{margin:0;overflow-wrap:anywhere;color:var(--ink);font-family:ui-monospace,monospace}
+.tour-controls{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:15px;padding-top:12px}
+#tourPanel[hidden],#tourSetup[hidden],#tourSidebarActive[hidden],#tourContextDetails[hidden]{display:none!important}
+@media(max-width:680px){.tour-panel{padding:14px}.tour-sidebar{margin:4px 0}.tour-heading h2{font-size:17px}.tour-context dl{grid-template-columns:1fr}}
+.tour-resource{display:inline-block;border:1px solid #b7c9d0;border-radius:6px;padding:8px 12px;color:var(--accent-dark);text-decoration:none;font-weight:650}
+.tour-resource:hover,.tour-resource:focus-visible{background:#e8f1f3;text-decoration:underline}

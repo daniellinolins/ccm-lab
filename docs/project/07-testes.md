@@ -49,3 +49,12 @@ Os testes de aceitação originais das fases 2 e 3 assumem corpus completo de 17
 ## Estado e próximos passos
 
 Fases 1 a 6 passaram nos testes reportados pelo operador. A fase 7 foi entregue para validação de interface real. Esta revisão adiciona documentação e instalação sintética; validação completa via Docker e clone limpo no ambiente do operador é obrigatória antes de publicar. A fase 7.2B acrescenta a fila e o modo remoto; a fase 7.2C valida a publicação; a fase 8 mede recuperação e qualidade com dataset de avaliação, não apenas testes de aceitação. A publicação final deve distinguir limitações e evidências reais.
+
+## Testes do roteiro 8.1D
+```powershell
+docker compose exec -T api python tests/acceptance_fase81d.py
+docker compose --profile remote exec -T remote python tests/acceptance_fase81d.py
+node tests/test_tour_ui.js
+node tests/test_tour_ui.js --remote
+```
+As verificações HTTP validam os assets e as fronteiras de autorização, sem escrita ou chamadas ao LLM. Os testes JavaScript simulam os percursos, verificam a reutilização dos IDs, prefill e o progresso voluntário, sem chamar a API real. A validação integral no navegador e a execução real do cenário são realizadas pelo operador.

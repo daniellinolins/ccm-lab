@@ -1,6 +1,10 @@
 # Changelog
 
-## Fase 8.1C — biblioteca documental (validação Docker pendente)
+## Fase 8.1D — demonstração guiada (validação HTTP e navegador pendente)
+- Roteiro lateral com 15 etapas administrativas e 9 etapas remotas, prefill coerente, navegação e progresso voluntário.
+- Sem endpoints, migrações, escrita automática ou novos privilégios. Testes JS e aceitação HTTP.
+
+## Fase 8.1C — biblioteca documental (validada pelo operador)
 - Upload fictício, visualização de chunks, geração de embeddings, publicação e versionamento temporal.
 - Filtro opcional de documento no RAG; remoto apenas leitura de fontes sintéticas publicadas.
 - Migração 009, OpenAPI e documentação atualizados.

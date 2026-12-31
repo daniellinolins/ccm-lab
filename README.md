@@ -64,3 +64,6 @@ Cadastros de áreas fixas, prestadores, serviços, autorizações e ciclos com a
 
 ## Fase 8.1C — Biblioteca documental
 Upload de fontes fictícias, processamento, embeddings, publicação, histórico de versões e RAG direcionado. Migração 009 obrigatória. Consulte [README_FASE8_1C.md](README_FASE8_1C.md).
+
+## Fase 8.1D — Demonstração guiada
+Percurso integrado de 15 etapas no ambiente administrativo e 9 no remoto de consulta. O guia utiliza as operações existentes, prepara dados fictícios relacionados, explica os conceitos e mantém as confirmações humanas. Progresso em memória e marcado pelo visitante. Sem migração adicional. Consulte [README_FASE8_1D.md](README_FASE8_1D.md).
