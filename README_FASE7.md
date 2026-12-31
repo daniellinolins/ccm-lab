@@ -25,9 +25,8 @@ Abrir no navegador local:
 
     http://localhost:8097
 
-Clicar em **Usar tokens de demo** no painel lateral, se mantiver os valores
-de .env do laboratório. Se personalizados, inserir os três tokens manualmente
-e clicar Atualizar lista/Consultar. Os tokens permanecem apenas nos campos
+Inserir manualmente os três tokens configurados no .env, nos campos
+correspondentes do painel lateral, e clicar Atualizar lista/Consultar. Os tokens permanecem apenas nos campos
 da página e não são gravados pela aplicação em storage, cookies ou URLs.
 O token de aprovador não é usado para consultar nem para chamar agentes.
 A ligação é local (127.0.0.1), não exponha na internet.

@@ -92,7 +92,7 @@ const tourStep=(title,concept,instructions,expected,actions)=>({title,concept,in
 function tourLocal(c){
  return [
   tourStep("Preparar acesso","RBAC — separação entre consulta pública, operação e aprovação.",
-   ["Introduza os três tokens correspondentes à configuração .env. O botão de tokens de demo só funciona se forem os valores padrão.","O roteiro não guarda tokens nem executa ações de escrita por si. Use exclusivamente dados fictícios."],
+   ["Introduza manualmente os três tokens correspondentes à configuração .env, cada um no campo correto.","O roteiro não guarda tokens nem executa ações de escrita por si. Use exclusivamente dados fictícios."],
    "API operacional e acesso aos perfis. Em localhost pode executar o ciclo completo.",[["Abrir acesso",tourAccess]]),
   tourStep("Cadastrar prestador","Modelo relacional — um prestador pode estar associado a uma ou mais áreas.",
    ["Abra o formulário preenchido para o novo prestador "+c.provider+".","Confirme a associação FAR e o estado ativo. Clique Guardar. Se já existir, apenas confira os dados.","O catálogo DEMO-MED-01 já possui uma regra financeira; não criamos outra regra."],

@@ -2,7 +2,7 @@
 
 ## Interface web
 
-- Aceder a http://localhost:8097. Em ambiente local com .env.example, clicar Usar tokens de demo. Se alterou tokens, introduzir os três valores próprios nos campos correspondentes. A página guarda-os em memória, não em storage persistente.
+- Aceder a http://localhost:8097. Introduzir manualmente os três tokens configurados no .env nos campos correspondentes. A página guarda-os em memória, não em storage persistente.
 - Conferência: consultar INV-DEMO-TEST-FAR27 (criada no setup) ou receber novo JSON, alterando o ID para um identificador fictício único. Executar a competência 2027-01, selecionar a fatura e clicar Consultar.
 - Verificar os totais: para duas unidades a 1600 cêntimos e teto de 1400, os valores são 32,00 € reclamados, 28,00 € apurados e 4,00 € de diferença. O código é DEMO-TETO.
 - Conhecimento RAG: escolher FAR, perguntar Qual o teto fictício do medicamento? e comparar datas 2026-12-10 e 2027-01-12. Conferir v1.0/1200 e v2.0/1400 nas fontes. Perguntar pelo satélite fictício de Júpiter; esperar insufficient.

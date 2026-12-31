@@ -31,14 +31,14 @@ async function fetch(url,opts={}){
  else if(url.endsWith("/results"))data=facts;
  else if(url.endsWith("/guide"))data=guide?{status:"issued",guide}:dispute&&dispute.status!=="closed"?{status:"blocked",reason:"dispute_requires_review"}:{status:"ready",total_cents:2800};
  else if(url.endsWith("/audit"))data=[{actor:"lab_operator",action:"invoice.conferred",entity_id:invoice.id,created_at:"2027-01-12"}];
- else if(url.endsWith("/jobs/knowledge")&&post){assert.equal(auth,remote?"Bearer remote-test-token":"Bearer ccm-lab-local-demo");jobs.set("rag",{status:"succeeded",result:{status:"grounded",answer:"Teto fictício",citations:[],retrieved:[]}});data={id:"rag",status:"queued"};status=202;}
- else if(url.endsWith("/jobs/agent")&&post){assert.equal(auth,remote?"Bearer remote-test-token":"Bearer ccm-lab-operator-demo");jobs.set("agent",{status:"succeeded",result:{status:"grounded",answer:"Teto fictício",facts,tool_trace:[{name:"get_invoice_policy",arguments:{invoice_id:invoice.id},status:"executed"}]}});data={id:"agent",status:"queued"};status=202;}
+ else if(url.endsWith("/jobs/knowledge")&&post){assert.equal(auth,remote?"Bearer remote-test-token":"Bearer test-public-custom");jobs.set("rag",{status:"succeeded",result:{status:"grounded",answer:"Teto fictício",citations:[],retrieved:[]}});data={id:"rag",status:"queued"};status=202;}
+ else if(url.endsWith("/jobs/agent")&&post){assert.equal(auth,remote?"Bearer remote-test-token":"Bearer test-operator-custom");jobs.set("agent",{status:"succeeded",result:{status:"grounded",answer:"Teto fictício",facts,tool_trace:[{name:"get_invoice_policy",arguments:{invoice_id:invoice.id},status:"executed"}]}});data={id:"agent",status:"queued"};status=202;}
  else if(url.includes("/jobs/")&&!post){data=jobs.get(url.split("/").pop());assert(data);}
  else if(url.endsWith("/disputes")&&post){dispute={id:body.id,invoice_id:invoice.id,line_id:"L1",status:"open",reason:body.reason,draft:"MINUTA FICTÍCIA"};data={dispute};}
  else if(url.endsWith("/disputes"))data=dispute?[dispute]:[];
  else if(url.endsWith("/review")){dispute.status="review";data={dispute};}
- else if(url.endsWith("/decision")){assert.equal(auth,"Bearer ccm-lab-approver-demo");assert.equal(body.confirm,true);dispute.status="closed";dispute.human_decision=body.decision;data={dispute};}
- else if(url.endsWith("/approve")){assert.equal(auth,"Bearer ccm-lab-approver-demo");assert.deepEqual(body,{confirm:true,expected_total_cents:2800,note:"Aprovacao"});guide={id:"GUIDE-DEMO",total_cents:2800,approval_note:body.note,result_ids:[3]};data={guide};}
+ else if(url.endsWith("/decision")){assert.equal(auth,"Bearer test-approver-custom");assert.equal(body.confirm,true);dispute.status="closed";dispute.human_decision=body.decision;data={dispute};}
+ else if(url.endsWith("/approve")){assert.equal(auth,"Bearer test-approver-custom");assert.deepEqual(body,{confirm:true,expected_total_cents:2800,note:"Aprovacao"});guide={id:"GUIDE-DEMO",total_cents:2800,approval_note:body.note,result_ids:[3]};data={guide};}
  else if(url.includes("/disputes/"))data={dispute};
  else throw Error("unexpected "+url);
  return {ok:status>=200&&status<300,status,json:async()=>JSON.parse(JSON.stringify(data))};
@@ -48,7 +48,10 @@ vm.runInContext(fs.readFileSync(root+"/app.js","utf8"),ctx);
 const n=id=>nodes.get(id);const click=async id=>{assert(!n(id).disabled,id+" disabled");await n(id).click();for(let i=0;i<100&&n("loadInvoice").disabled;i++)await new Promise(r=>setTimeout(r,5));assert(!n("notice").className.includes("error"),n("notice").textContent);};
 const tab=async id=>{nav.find(x=>x.dataset.tab===id).click();for(let i=0;i<100&&n("loadInvoice").disabled;i++)await new Promise(r=>setTimeout(r,5));};
 (async()=>{
- if(remote){n("publicToken").value="remote-test-token";await click("reloadList");await click("loadInvoice");}else await click("demoTokens");assert.equal(n("invoiceState").textContent,"Validada");
+ assert(!nodes.has("demoTokens"));
+ n("publicToken").value=remote?"remote-test-token":"test-public-custom";
+ if(!remote){n("operatorToken").value="test-operator-custom";n("approverToken").value="test-approver-custom";}
+ await click("reloadList");await click("loadInvoice");assert.equal(n("invoiceState").textContent,"Validada");
  await tab("catalog");assert(n("invoiceToolbar").hidden);
  assert(n("catalogOutput").textContent.includes("1 ativa(s)"));
  await click("nextCatalog");assert(n("catalogOutput").textContent.includes("Emitida"));assert(n("nextCatalog").disabled);
@@ -62,6 +65,8 @@ const tab=async id=>{nav.find(x=>x.dataset.tab===id).click();for(let i=0;i<100&&
  await tab("knowledge");await click("askRag");assert(n("ragOutput").textContent.includes("Fundamentada"));
  await tab("agent");await click("askAgent");assert(n("agentOutput").textContent.includes("get_invoice_policy"));
  await tab("workflow");assert.equal(n("guideTotal").value,"2800");assert(n("approveGuide").disabled);
+ assert.equal(n("publicToken").value,remote?"remote-test-token":"test-public-custom");
+ if(!remote){assert.equal(n("operatorToken").value,"test-operator-custom");assert.equal(n("approverToken").value,"test-approver-custom");}
  if(remote){assert(html.includes("remote-mode")&&html.includes("local-only"));assert(requests.filter(r=>r.url.startsWith("/api/v1/")).every(r=>r.auth==="Bearer remote-test-token"));console.log("PASS: remote read-only UI + async polling token");return;}
  await click("openDispute");assert(n("guideResult").textContent.includes("Bloqueada"));await click("reviewDispute");assert(n("decideDispute").disabled);
  n("decisionNote").value="Revisao";n("decisionConfirm").checked=true;n("decisionConfirm").input();await click("decideDispute");

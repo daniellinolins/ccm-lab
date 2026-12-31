@@ -21,7 +21,7 @@ Atualize a página com Ctrl+F5 se aparecer a interface antiga.
 
 ## 2. Percurso completo — localhost:8097
 1. Abra Demonstração guiada na barra lateral. Escolha uma competência mensal aberta ou ainda inexistente (por defeito 2028-07). Inicie.
-2. Introduza os tokens correspondentes ao .env. O botão de tokens de demo apenas funciona com os valores padrão.
+2. Introduza manualmente os tokens correspondentes ao .env nos campos corretos.
 3. Use o botão de preparação em cada passo. O guia preenche os formulários ou consulta as entidades; não submete alterações nem pedidos ao LLM. Continue pelo botão original de cada funcionalidade.
 4. Ao concluir uma etapa, clique Marcar como explorada e Seguinte. Pode desmarcar, voltar, saltar ou selecionar diretamente uma etapa. Explore mesmo se o modelo se abstiver; a marcação é declaração do visitante, não teste de aceitação.
 

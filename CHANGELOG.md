@@ -1,5 +1,9 @@
 # Changelog
 
+## Fase 9.1A — preenchimento manual de tokens
+- Remove o botão de tokens de demo e o preenchimento automático nas interfaces.
+- Atualiza roteiro, documentação e testes; sem alterações de API, configuração ou base de dados.
+
 ## Fase 9.1 — auditoria técnica (validação operacional pendente)
 - Bloqueia novas contestações pós-guia, preserva retries idempotentes e restringe recuperação de regras a versões publicadas.
 - Corrige aceitação do corpus original, restringe HTML do outro modo e acrescenta cabeçalhos e testes de configuração. Sem migração.

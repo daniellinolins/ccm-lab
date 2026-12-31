@@ -15,7 +15,12 @@ def request(path,method="GET",token=None,body=None):
     except HTTPError as e:return e.code,e.headers,e.read()
 class AuditTests(unittest.TestCase):
     def test_ui_security(self):
-        code,h,_=request("/")
+        code,h,html=request("/")
+        self.assertNotIn(b'id="demoTokens"',html)
+        js_code,_,js=request("/static/app.js")
+        self.assertEqual(js_code,200)
+        for value in (b"demoTokens",b"ccm-lab-local-demo",b"ccm-lab-operator-demo",b"ccm-lab-approver-demo"):
+            self.assertNotIn(value,js)
         self.assertEqual(code,200)
         for key,value in {"Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","X-Content-Type-Options":"nosniff","Cache-Control":"no-store"}.items():
             self.assertEqual(h.get(key),value)

@@ -83,7 +83,7 @@ docker compose --profile remote exec -T remote python tests/probe_async.py --kin
 Invoke-RestMethod http://127.0.0.1:8099/health
 ```
 
-O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. O botão de tokens locais e controles de edição estão ocultos.
+O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. Os campos administrativos e controlos de edição estão ocultos; os tokens são sempre introduzidos manualmente.
 
 Após validar, configure as regras específicas do CCM Lab no config.yml do túnel (admin opcional e protegido):
 

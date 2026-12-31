@@ -25,7 +25,7 @@
 <li>RF05: receber faturas idempotentemente e conferir por ciclo, com valores inteiros em cêntimos.</li>
 <li>RF06: explicar resultados usando ferramentas autorizadas, sem alterar decisões ou montantes.</li>
 <li>RF07: registar contestação, revisão e decisão humana, emitir guia fictícia elegível.</li>
-<li>RF08: consultar auditoria, evidência, estado do ciclo e resultado por interface/API.</li>
+<li>RF08: consultar auditoria, evidência, estado da fatura e resultado por interface/API.</li>
 <li>RF09: disponibilizar documentação e instalação apenas com documentos sintéticos.</li>
 </ul>
 <h3>Requisitos não funcionais e limites</h3>
@@ -180,7 +180,7 @@ docker compose --profile remote up -d --build api worker remote</code></pre>
 <article id="05-manual"><h2>Manual de utilização</h2>
 <h3>Interface web</h3>
 <ul>
-<li>Aceder a http://localhost:8097. Em ambiente local com .env.example, clicar Usar tokens de demo. Se alterou tokens, introduzir os três valores próprios nos campos correspondentes. A página guarda-os em memória, não em storage persistente.</li>
+<li>Aceder a http://localhost:8097. Introduzir manualmente os três tokens configurados no .env nos campos correspondentes. A página guarda-os em memória, não em storage persistente.</li>
 <li>Conferência: consultar INV-DEMO-TEST-FAR27 (criada no setup) ou receber novo JSON, alterando o ID para um identificador fictício único. Executar a competência 2027-01, selecionar a fatura e clicar Consultar.</li>
 <li>Verificar os totais: para duas unidades a 1600 cêntimos e teto de 1400, os valores são 32,00 € reclamados, 28,00 € apurados e 4,00 € de diferença. O código é DEMO-TETO.</li>
 <li>Conhecimento RAG: escolher FAR, perguntar Qual o teto fictício do medicamento? e comparar datas 2026-12-10 e 2027-01-12. Conferir v1.0/1200 e v2.0/1400 nas fontes. Perguntar pelo satélite fictício de Júpiter; esperar insufficient.</li>
@@ -420,7 +420,7 @@ docker compose --profile remote ps
 docker compose --profile remote exec -T remote python tests/acceptance_fase72b.py
 docker compose --profile remote exec -T remote python tests/probe_async.py --kind agent
 Invoke-RestMethod http://127.0.0.1:8099/health</code></pre>
-<p>O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. O botão de tokens locais e controles de edição estão ocultos.</p>
+<p>O resultado da saúde remota deve mostrar mode=remote. Teste a interface http://localhost:8099 introduzindo o token de consulta. Os campos administrativos e controlos de edição estão ocultos; os tokens são sempre introduzidos manualmente.</p>
 <p>Após validar, configure as regras específicas do CCM Lab no config.yml do túnel (admin opcional e protegido):</p>
 <pre><code>  - hostname: ccm-lab.vohuprojects.com
     service: http://127.0.0.1:8099

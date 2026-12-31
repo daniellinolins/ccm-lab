@@ -216,7 +216,6 @@ async function loadWorkflow(){
   $("workflowRaw").textContent=JSON.stringify({guide:g,disputes,audit},null,2);
 }
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{changeTab(b.dataset.tab);if(b.dataset.tab==="catalog"&&$((remote?"public":"operator")+"Token").value.trim())catalogSearch();if(b.dataset.tab==="workflow"&&$((remote?"public":"operator")+"Token").value.trim()&&id())run("A consultar workflow",loadWorkflow);}));
-$("demoTokens").addEventListener("click",()=>{if(remote)return; $("publicToken").value="ccm-lab-local-demo";$("operatorToken").value="ccm-lab-operator-demo";$("approverToken").value="ccm-lab-approver-demo";run("A consultar faturas",async()=>{await loadList();await loadInvoice();});});
 $("clearTokens").addEventListener("click",()=>{["publicToken","operatorToken","approverToken"].forEach(k=>$(k).value="");$("invoiceList").replaceChildren(new Option("Carregar lista",""));resetInvoice();invalidateCatalog("Tokens limpos. Introduza o token para consultar.");if(typeof document.dispatchEvent==="function")document.dispatchEvent(new Event("ccm-tokens-cleared"));empty($("ragOutput"),"Tokens limpos.");empty($("cycleResult"),"Tokens limpos.");notice("Tokens limpos da memória da página.","success");syncButtons();});
 $("searchCatalog").addEventListener("click",catalogSearch);
 $("clearCatalog").addEventListener("click",()=>{Object.values(catalogFields).forEach(k=>$(k).value="");return catalogSearch();});
